@@ -1,17 +1,53 @@
 summary: Personal Loan - No Offer (Lender Policy Rejection)
 details:
-  - description: The borrower submits the personal information form in select. The lender returns no offer and sends error code 80246 (Lender Policy Rejection).
+  - description: The borrower searches, gets the lender's catalog, and submits the personal information form in select. The lender returns no offer and sends error code 80246 (Lender Policy Rejection).
     mermaid: >-
       sequenceDiagram
         title Personal Loan No Offer
         participant Borrower Platform (BAP)
         participant Lender Platform (BPP)
+        Borrower Platform (BAP)->>Lender Platform (BPP): search
+        Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_search (catalog)
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         Borrower Platform (BAP)->>Lender Platform (BPP): select
         Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
         Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80246)
         Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
 references: if any
 steps:
+  - summary: The borrower app searches for Personal Loan lenders.
+    api: search
+    details:
+      - description: The borrower app searches for Personal Loan lenders.
+        mermaid: |-
+          sequenceDiagram
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/search/search_request_common.yaml"
+  - summary: 'The lender sends its catalog: the Pre Qualifier item and one Personal Loan item per fulfillment type (single redirection, offline journey), each with the personal details form.'
+    api: on_search
+    details:
+      - description: 'The lender sends its catalog: the Pre Qualifier item and one Personal Loan item per fulfillment type (single redirection, offline journey), each with the personal details form.'
+        mermaid: |-
+          sequenceDiagram
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_search/on_search_request_common.yaml"
   - summary: The borrower submits the personal information form from on_search in select and asks for a loan offer.
     api: select
     details:

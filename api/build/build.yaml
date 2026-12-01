@@ -3610,15 +3610,15 @@ x-flows:
                 Borrower Platform (BAP)->>Lender Platform(BPP): ACK
         reference: if any
         example:
-          value: &ref_28
+          value: &ref_22
             context:
               domain: ONDC:FIS12:PL
               action: search
-              timestamp: '2026-06-05T09:08:26.049Z'
-              transaction_id: 4179de3c-7088-4732-9786-e1fdba540b56
+              timestamp: '2026-11-17T05:22:03.443Z'
+              transaction_id: a9aaecca-10b7-4d19-b640-b047a7d62196
               message_id: 519ea1f3-bf56-4397-804c-23740cffb75f
-              bap_id: bap.example.com
-              bap_uri: https://bap.example.com
+              bap_id: bap.credit.becknprotocol.io
+              bap_uri: https://bap.credit.becknprotocol.io/
               ttl: PT30S
               version: 2.3.0
               location:
@@ -3665,18 +3665,18 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_29
+          value: &ref_23
             context:
               domain: ONDC:FIS12:PL
               action: on_search
-              timestamp: '2026-06-05T09:08:26.058Z'
-              transaction_id: 4179de3c-7088-4732-9786-e1fdba540b56
+              timestamp: '2026-11-17T05:22:33.443Z'
+              transaction_id: a9aaecca-10b7-4d19-b640-b047a7d62196
               message_id: 519ea1f3-bf56-4397-804c-23740cffb75f
-              bap_id: bap.example.com
-              bap_uri: https://bap.example.com
+              bap_id: bap.credit.becknprotocol.io
+              bap_uri: https://bap.credit.becknprotocol.io/
               ttl: PT30S
-              bpp_id: bpp.example.com
-              bpp_uri: https://bpp.example.com
+              bpp_id: bpp.credit.becknprotocol.org
+              bpp_uri: https://bpp.credit.becknprotocol.org
               version: 2.3.0
               location:
                 country:
@@ -3748,7 +3748,7 @@ x-flows:
                           - F9
                         matched: true
                         recommended: true
-                      - id: ITEM_ID_PERSONAL_LOAN
+                      - id: ITEM_ID_PERSONAL_LOAN_SR
                         descriptor:
                           code: LOAN
                           name: Personal Loan
@@ -3760,6 +3760,65 @@ x-flows:
                         recommended: true
                         fulfillment_ids:
                           - F1
+                        xinput:
+                          head:
+                            descriptor:
+                              name: Personal Information
+                              code: PERSONAL_INFORMATION
+                          form:
+                            id: F01
+                            mime_type: none
+                            data:
+                              pan:
+                                type: string
+                              panName:
+                                type: string
+                              dob:
+                                type: string
+                              gender:
+                                type: enum
+                              contactNumber:
+                                type: string
+                              personalEmail:
+                                type: string
+                              officialEmail:
+                                type: string
+                              employmentType:
+                                type: enum
+                              income:
+                                type: string
+                              companyName:
+                                type: string
+                              udyamNumber:
+                                type: string
+                              addressL1:
+                                type: string
+                              addressL2:
+                                type: string
+                              city:
+                                type: string
+                              state:
+                                type: string
+                              pincode:
+                                type: string
+                              endUse:
+                                type: enum
+                              bureauConsent:
+                                type: boolean
+                            resubmit: false
+                            multiple_sumbissions: false
+                          required: true
+                      - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
+                        descriptor:
+                          code: LOAN
+                          name: Personal Loan
+                        category_ids:
+                          - '101111'
+                          - '101117'
+                          - '101211'
+                        matched: true
+                        recommended: true
+                        fulfillment_ids:
                           - F2
                         xinput:
                           head:
@@ -4072,7 +4131,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_23
+          value: &ref_25
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -4256,19 +4315,60 @@ x-flows:
   - summary: Personal Loan - No Offer (CIBIL Rejection)
     details:
       - description: >-
-          The borrower submits the personal information form in select. The
-          lender returns no offer and sends error code 80226 (CIBIL Rejection).
+          The borrower searches, gets the lender's catalog, and submits the
+          personal information form in select. The lender returns no offer and
+          sends error code 80226 (CIBIL Rejection).
         mermaid: |-
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search (catalog)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80226)
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
+      - summary: The borrower app searches for Personal Loan lenders.
+        api: search
+        details:
+          - description: The borrower app searches for Personal Loan lenders.
+            mermaid: |-
+              sequenceDiagram
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+        reference: if any
+        example:
+          value: *ref_22
+      - summary: >-
+          The lender sends its catalog: the Pre Qualifier item and one Personal
+          Loan item per fulfillment type (single redirection, offline journey),
+          each with the personal details form.
+        api: on_search
+        details:
+          - description: >-
+              The lender sends its catalog: the Pre Qualifier item and one
+              Personal Loan item per fulfillment type (single redirection,
+              offline journey), each with the personal details form.
+            mermaid: |-
+              sequenceDiagram
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+        reference: if any
+        example:
+          value: *ref_23
       - summary: >-
           The borrower submits the personal information form from on_search in
           select and asks for a loan offer.
@@ -4290,7 +4390,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_22
+          value: &ref_24
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -4313,7 +4413,7 @@ x-flows:
                 provider:
                   id: PROVIDER_ID
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     xinput:
                       head:
                         descriptor:
@@ -4404,19 +4504,60 @@ x-flows:
   - summary: Personal Loan - No Offer (Pincode Issue)
     details:
       - description: >-
-          The borrower submits the personal information form in select. The
-          lender returns no offer and sends error code 80225 (Pincode Issue).
+          The borrower searches, gets the lender's catalog, and submits the
+          personal information form in select. The lender returns no offer and
+          sends error code 80225 (Pincode Issue).
         mermaid: |-
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search (catalog)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80225)
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
+      - summary: The borrower app searches for Personal Loan lenders.
+        api: search
+        details:
+          - description: The borrower app searches for Personal Loan lenders.
+            mermaid: |-
+              sequenceDiagram
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+        reference: if any
+        example:
+          value: *ref_22
+      - summary: >-
+          The lender sends its catalog: the Pre Qualifier item and one Personal
+          Loan item per fulfillment type (single redirection, offline journey),
+          each with the personal details form.
+        api: on_search
+        details:
+          - description: >-
+              The lender sends its catalog: the Pre Qualifier item and one
+              Personal Loan item per fulfillment type (single redirection,
+              offline journey), each with the personal details form.
+            mermaid: |-
+              sequenceDiagram
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+        reference: if any
+        example:
+          value: *ref_23
       - summary: >-
           The borrower submits the personal information form from on_search in
           select and asks for a loan offer.
@@ -4438,7 +4579,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_24
       - summary: The lender returns no offer, with error code 80225 (Pincode Issue).
         api: on_select
         details:
@@ -4482,19 +4623,60 @@ x-flows:
   - summary: Personal Loan - No Offer (Limits)
     details:
       - description: >-
-          The borrower submits the personal information form in select. The
-          lender returns no offer and sends error code 80227 (Limits).
+          The borrower searches, gets the lender's catalog, and submits the
+          personal information form in select. The lender returns no offer and
+          sends error code 80227 (Limits).
         mermaid: |-
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search (catalog)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80227)
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
+      - summary: The borrower app searches for Personal Loan lenders.
+        api: search
+        details:
+          - description: The borrower app searches for Personal Loan lenders.
+            mermaid: |-
+              sequenceDiagram
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+        reference: if any
+        example:
+          value: *ref_22
+      - summary: >-
+          The lender sends its catalog: the Pre Qualifier item and one Personal
+          Loan item per fulfillment type (single redirection, offline journey),
+          each with the personal details form.
+        api: on_search
+        details:
+          - description: >-
+              The lender sends its catalog: the Pre Qualifier item and one
+              Personal Loan item per fulfillment type (single redirection,
+              offline journey), each with the personal details form.
+            mermaid: |-
+              sequenceDiagram
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+        reference: if any
+        example:
+          value: *ref_23
       - summary: >-
           The borrower submits the personal information form from on_search in
           select and asks for a loan offer.
@@ -4516,7 +4698,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_24
       - summary: The lender returns no offer, with error code 80227 (Limits).
         api: on_select
         details:
@@ -4558,20 +4740,60 @@ x-flows:
   - summary: Personal Loan - No Offer (Lender Policy Rejection)
     details:
       - description: >-
-          The borrower submits the personal information form in select. The
-          lender returns no offer and sends error code 80246 (Lender Policy
-          Rejection).
+          The borrower searches, gets the lender's catalog, and submits the
+          personal information form in select. The lender returns no offer and
+          sends error code 80246 (Lender Policy Rejection).
         mermaid: |-
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search (catalog)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80246)
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
+      - summary: The borrower app searches for Personal Loan lenders.
+        api: search
+        details:
+          - description: The borrower app searches for Personal Loan lenders.
+            mermaid: |-
+              sequenceDiagram
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+        reference: if any
+        example:
+          value: *ref_22
+      - summary: >-
+          The lender sends its catalog: the Pre Qualifier item and one Personal
+          Loan item per fulfillment type (single redirection, offline journey),
+          each with the personal details form.
+        api: on_search
+        details:
+          - description: >-
+              The lender sends its catalog: the Pre Qualifier item and one
+              Personal Loan item per fulfillment type (single redirection,
+              offline journey), each with the personal details form.
+            mermaid: |-
+              sequenceDiagram
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+        reference: if any
+        example:
+          value: *ref_23
       - summary: >-
           The borrower submits the personal information form from on_search in
           select and asks for a loan offer.
@@ -4593,7 +4815,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_24
       - summary: >-
           The lender returns no offer, with error code 80246 (Lender Policy
           Rejection).
@@ -4704,7 +4926,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_23
+          value: *ref_25
       - summary: >-
           The borrower app shows the lender's personal details form on its own
           screen and sends the values in select to ask for an offer.
@@ -4723,7 +4945,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_24
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (SINGLE_REDIRECTION xinput, mime_type application/html). There
@@ -4744,7 +4966,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_24
+          value: &ref_26
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -4839,7 +5061,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -5166,7 +5388,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -5443,7 +5665,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -5720,7 +5942,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -5997,7 +6219,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -6207,7 +6429,7 @@ x-flows:
                 provider:
                   id: PROVIDER_ID
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     xinput:
                       form:
                         id: F02
@@ -6325,7 +6547,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -6613,7 +6835,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -7098,7 +7320,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_23
+          value: *ref_25
       - summary: >-
           The borrower app shows the lender's personal details form on its own
           screen and sends the values in select to ask for an offer.
@@ -7117,7 +7339,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_25
+          value: &ref_27
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -7140,7 +7362,7 @@ x-flows:
                 provider:
                   id: PROVIDER_ID
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     xinput:
                       head:
                         descriptor:
@@ -7208,7 +7430,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_26
+          value: &ref_28
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -7303,7 +7525,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -7633,7 +7855,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -7910,7 +8132,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -8187,7 +8409,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -8464,7 +8686,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -8745,7 +8967,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -8955,7 +9177,7 @@ x-flows:
                 provider:
                   id: PROVIDER_ID
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     xinput:
                       form:
                         id: F03
@@ -9073,7 +9295,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -9361,7 +9583,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -9813,7 +10035,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_24
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (SINGLE_REDIRECTION xinput, mime_type application/html). There
@@ -9834,7 +10056,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_24
+          value: *ref_26
       - summary: >-
           The borrower accepts the offer and goes through the steps on the
           lender's pages, until one of them fails.
@@ -9992,7 +10214,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -10200,7 +10422,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_24
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (SINGLE_REDIRECTION xinput, mime_type application/html). There
@@ -10221,7 +10443,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_24
+          value: *ref_26
       - summary: >-
           The borrower accepts the offer and goes through the steps on the
           lender's pages, until one of them fails.
@@ -10379,7 +10601,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -10587,7 +10809,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_24
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (SINGLE_REDIRECTION xinput, mime_type application/html). There
@@ -10608,7 +10830,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_24
+          value: *ref_26
       - summary: >-
           The borrower accepts the offer and goes through the steps on the
           lender's pages, until one of them fails.
@@ -10766,7 +10988,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -10975,7 +11197,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_25
+          value: *ref_27
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (JOURNEY_OFFLINE xinput, mime_type application/html). There is
@@ -10996,7 +11218,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_26
+          value: *ref_28
       - summary: >-
           The borrower accepts the offer and goes through the steps on the
           lender's pages, until one of them fails.
@@ -11155,7 +11377,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -11370,7 +11592,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_27
+          value: &ref_29
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -11467,7 +11689,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -12002,7 +12224,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -12539,7 +12761,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -13008,7 +13230,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_29
       - summary: >-
           The borrower asks to close the loan early by sending the order ID with
           update_target payments and label FORECLOSURE.
@@ -13181,7 +13403,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -13748,7 +13970,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -14240,7 +14462,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_29
       - summary: >-
           The borrower asks to make a pre-part payment by sending the order ID
           with update_target payments and label PRE_PART_PAYMENT.
@@ -14416,7 +14638,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -14979,7 +15201,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -15467,7 +15689,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_29
       - summary: >-
           The borrower asks to pay a missed EMI by sending the order ID with
           update_target payments and label MISSED_EMI_PAYMENT.
@@ -15640,7 +15862,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -16210,7 +16432,7 @@ x-flows:
                             mill compound 841, Senapati Bapat Marg, Elphinstone
                             Road, Mumbai 400013
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN
+                  - id: ITEM_ID_PERSONAL_LOAN_SR
                     descriptor:
                       code: LOAN
                       name: Personal Loan
@@ -16667,14 +16889,15 @@ x-examples:
         examples:
           - summary: search_request_common
             description: The borrower app searches for Personal Loan lenders
-            value: *ref_28
+            value: *ref_22
       on_search:
         examples:
           - summary: on_search_request_common
             description: >-
-              The lender's catalog with the Personal Loan and Pre Qualifier
-              items and the personal details form
-            value: *ref_29
+              The lender's catalog with the Pre Qualifier item and one Personal
+              Loan item per fulfillment type (single redirection, offline
+              journey), each with the personal details form
+            value: *ref_23
       select:
         examples:
           - summary: select_request_dedupe
@@ -16686,12 +16909,12 @@ x-examples:
             description: >-
               The borrower submits the personal information form and asks for an
               offer
-            value: *ref_22
+            value: *ref_24
           - summary: select_request_personal_information_offline
             description: >-
               The borrower submits the personal information form and asks for an
               offer on the offline journey (fulfillment F2, SEMI_ONLINE)
-            value: *ref_25
+            value: *ref_27
           - summary: select_request_submission_id_sr
             description: >-
               Optional: submission_id of the lender's journey form (single
@@ -16706,7 +16929,7 @@ x-examples:
         examples:
           - summary: on_select_request_dedupe_accepted
             description: Dedupe check accepted (fulfillment state ACCEPTED)
-            value: *ref_23
+            value: *ref_25
           - summary: on_select_request_dedupe_rejected
             description: Dedupe check rejected, reason in the REJECTION_REASON tag
             value: *ref_32
@@ -16724,12 +16947,12 @@ x-examples:
             value: *ref_36
           - summary: on_select_request_offer_sr
             description: Offer with the link to the lender's journey (SINGLE_REDIRECTION)
-            value: *ref_24
+            value: *ref_26
           - summary: on_select_request_offer_offline
             description: >-
               Offer with the link to the lender's offline journey
               (JOURNEY_OFFLINE, SEMI_ONLINE)
-            value: *ref_26
+            value: *ref_28
           - summary: on_select_request_checklist_sr
             description: Optional reply with the updated step statuses (single redirection)
             value: *ref_37
@@ -16740,7 +16963,7 @@ x-examples:
         examples:
           - summary: on_confirm_request_disbursed
             description: The lender confirms the order once the amount is disbursed
-            value: *ref_27
+            value: *ref_29
           - summary: on_confirm_request_disbursed_sr
             description: Disbursal confirmation after the single redirection journey
             value: *ref_39
@@ -16850,13 +17073,13 @@ x-attributes:
             required: MANDATORY
             type: string
             owner: BAP
-            usage: '2026-06-05T09:08:26.049Z'
+            usage: '2026-11-17T05:22:03.443Z'
             description: Time of request generation in RFC3339 format
           transaction_id:
             required: MANDATORY
             type: string
             owner: BAP
-            usage: 4179de3c-7088-4732-9786-e1fdba540b56
+            usage: a9aaecca-10b7-4d19-b640-b047a7d62196
             description: >-
               Id of the PL transaction, the same in every call from search to
               the last servicing call.
@@ -16873,13 +17096,13 @@ x-attributes:
             required: MANDATORY
             type: string
             owner: BAP
-            usage: bap.example.com
+            usage: bap.credit.becknprotocol.io
             description: Subscriber ID of the BAP
           bap_uri:
             required: MANDATORY
             type: string
             owner: BAP
-            usage: https://bap.example.com
+            usage: https://bap.credit.becknprotocol.io/
             description: Subscriber URL of the BAP for accepting callbacks from BPPs.
           ttl:
             required: MANDATORY
@@ -17030,13 +17253,13 @@ x-attributes:
             required: MANDATORY
             type: string
             owner: BPP
-            usage: '2026-06-05T09:08:26.058Z'
+            usage: '2026-11-17T05:22:33.443Z'
             description: Time of request generation in RFC3339 format
           transaction_id:
             required: MANDATORY
             type: string
             owner: BPP
-            usage: 4179de3c-7088-4732-9786-e1fdba540b56
+            usage: a9aaecca-10b7-4d19-b640-b047a7d62196
             description: >-
               Id of the PL transaction, the same in every call from search to
               the last servicing call.
@@ -17053,13 +17276,13 @@ x-attributes:
             required: MANDATORY
             type: string
             owner: BPP
-            usage: bap.example.com
+            usage: bap.credit.becknprotocol.io
             description: Subscriber ID of the BAP
           bap_uri:
             required: MANDATORY
             type: string
             owner: BPP
-            usage: https://bap.example.com
+            usage: https://bap.credit.becknprotocol.io/
             description: Subscriber URL of the BAP for accepting callbacks from BPPs.
           ttl:
             required: MANDATORY
@@ -17073,13 +17296,13 @@ x-attributes:
             required: MANDATORY
             type: string
             owner: BPP
-            usage: bpp.example.com
+            usage: bpp.credit.becknprotocol.org
             description: Subscriber ID of the BPP
           bpp_uri:
             required: MANDATORY
             type: string
             owner: BPP
-            usage: https://bpp.example.com
+            usage: https://bpp.credit.becknprotocol.org
             description: Subscriber URL of the BPP for accepting calls from BAPs.
           version:
             required: MANDATORY
@@ -17245,7 +17468,9 @@ x-attributes:
                   required: MANDATORY
                   type: string
                   owner: BPP
-                  usage: ITEM_ID_DEDUPE | ITEM_ID_PERSONAL_LOAN
+                  usage: >-
+                    ITEM_ID_DEDUPE | ITEM_ID_PERSONAL_LOAN_SR |
+                    ITEM_ID_PERSONAL_LOAN_OFFLINE
                   description: ID of the item.
                 descriptor:
                   code:
@@ -17655,7 +17880,11 @@ x-attributes:
                   type: array
                   owner: BPP
                   usage: '--'
-                  description: Loan products (items).
+                  description: >-
+                    Loan products (items): the Pre Qualifier item and one
+                    Personal Loan item per fulfillment type
+                    (ITEM_ID_PERSONAL_LOAN_SR with F1 ONLINE,
+                    ITEM_ID_PERSONAL_LOAN_OFFLINE with F2 SEMI_ONLINE).
               fulfillments:
                 id:
                   required: MANDATORY
@@ -18064,7 +18293,9 @@ x-attributes:
                 required: MANDATORY
                 type: string
                 owner: BAP
-                usage: ITEM_ID_DEDUPE | ITEM_ID_PERSONAL_LOAN
+                usage: >-
+                  ITEM_ID_DEDUPE | ITEM_ID_PERSONAL_LOAN_SR |
+                  ITEM_ID_PERSONAL_LOAN_OFFLINE
                 description: ID of the item.
               xinput:
                 head:
@@ -18895,7 +19126,9 @@ x-attributes:
                 required: MANDATORY
                 type: string
                 owner: BPP
-                usage: ITEM_ID_DEDUPE | ITEM_ID_PERSONAL_LOAN
+                usage: >-
+                  ITEM_ID_DEDUPE | ITEM_ID_PERSONAL_LOAN_SR |
+                  ITEM_ID_PERSONAL_LOAN_OFFLINE
                 description: ID of the item.
               descriptor:
                 code:
@@ -19838,7 +20071,7 @@ x-attributes:
                 required: MANDATORY
                 type: string
                 owner: BPP
-                usage: ITEM_ID_PERSONAL_LOAN
+                usage: ITEM_ID_PERSONAL_LOAN_SR | ITEM_ID_PERSONAL_LOAN_OFFLINE
                 description: ID of the item.
               descriptor:
                 code:
@@ -21025,7 +21258,7 @@ x-attributes:
                 required: MANDATORY
                 type: string
                 owner: BPP
-                usage: ITEM_ID_PERSONAL_LOAN
+                usage: ITEM_ID_PERSONAL_LOAN_SR | ITEM_ID_PERSONAL_LOAN_OFFLINE
                 description: ID of the item.
               descriptor:
                 code:
@@ -22358,7 +22591,7 @@ x-attributes:
                 required: MANDATORY
                 type: string
                 owner: BPP
-                usage: ITEM_ID_PERSONAL_LOAN
+                usage: ITEM_ID_PERSONAL_LOAN_SR | ITEM_ID_PERSONAL_LOAN_OFFLINE
                 description: ID of the item.
               descriptor:
                 code:
