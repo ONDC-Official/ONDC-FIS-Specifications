@@ -144,7 +144,7 @@ steps:
   - summary: Provider confirms the order
     api: on_confirm
     details:
-      - description: Provider confirms the order
+      - description: Provider confirms the order and shares the gift card code (authorization type and token) for every fulfillment that is already issued ("COMPLETED"). A fulfillment whose code is not issued yet stays "PENDING" without authorization.
         mermaid: >-
           sequenceDiagram
             title  Order Confirmation
@@ -160,6 +160,23 @@ steps:
     example:
       value:
         $ref: "../../examples/gift-card/on_confirm/on_confirm_request_buyer_app_with_code.yaml"  
+  - summary: Provider shares the updated fulfillment status (unsolicited)
+    api: on_status
+    details:
+      - description: After on_confirm, the provider sends an unsolicited on_status as soon as the pending gift card code is issued. The fulfillment that was "PENDING" in on_confirm (F3) is now "COMPLETED" with its authorization type and token, so all fulfillments are "COMPLETED" and the order status is "COMPLETED".
+        mermaid: >-
+          sequenceDiagram
+            title Order Fulfillment
+            participant Buyer Platform (BAP)
+            participant Provider Platform (BPP)
+            rect rgb(191, 223, 255)
+            Provider Platform (BPP)->>Buyer Platform (BAP):on_status - Provider (unsolicited)
+            Buyer Platform (BAP)-->>Provider Platform (BPP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/gift-card/on_status/on_status_request_buyer_unsolicited.yaml"
   - summary: Buyer app seeks the most recent status update
     api: status
     details:
@@ -182,7 +199,7 @@ steps:
   - summary: Provider shares the latest order status
     api: on_status
     details:
-      - description:  Provider shares the latest order status
+      - description: Provider shares the latest order status in response to the status call. All fulfillments are "COMPLETED" with their authorization type and token, and the order status is "COMPLETED".
         mermaid: >-
           sequenceDiagram
             title Order Fulfillment
