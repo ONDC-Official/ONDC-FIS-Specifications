@@ -144,7 +144,7 @@ steps:
   - summary: Provider confirms the order
     api: on_confirm
     details:
-      - description: Provider confirms the order and shares the gift card code (authorization type and token) for every fulfillment that is already issued ("COMPLETED"). A fulfillment whose code is not issued yet stays "PENDING" without authorization.
+      - description: Provider confirms the order and shares the gift card code (authorization type and token) for every fulfillment in on_confirm itself. In this happy flow all fulfillments are "COMPLETED" in on_confirm.
         mermaid: >-
           sequenceDiagram
             title  Order Confirmation
@@ -160,20 +160,42 @@ steps:
     example:
       value:
         $ref: "../../examples/gift-card/on_confirm/on_confirm_request_buyer_app_with_code.yaml"  
-  - summary: Provider shares the gift card code for the pending fulfillment (unsolicited)
-    api: on_update
+  - summary: Buyer app seeks the most recent status update
+    api: status
     details:
-      - description: After on_confirm, the provider sends an unsolicited on_update as soon as the pending gift card code is issued. The fulfillment that was "PENDING" in on_confirm (F3) is now "COMPLETED" with its authorization type and token, so all fulfillments are "COMPLETED" and the order status is "COMPLETED". No separate status / on_status call is needed as it would not carry any additional information.
+      - description: Buyer app seeks the most recent status update
         mermaid: >-
           sequenceDiagram
             title Order Fulfillment
             participant Buyer Platform (BAP)
             participant Provider Platform (BPP)
             rect rgb(191, 223, 255)
-            Provider Platform (BPP)->>Buyer Platform (BAP):on_update - Provider (unsolicited)
+            Buyer Platform (BAP)->>Provider Platform (BPP): status-Request
+            Provider Platform (BPP)-->>Buyer Platform (BAP):ACK
+            end
+            Provider Platform (BPP)->>Buyer Platform (BAP):on_status - Provider
+            Buyer Platform (BAP)-->>Provider Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/gift-card/status/status_request.yaml" 
+  - summary: Provider shares the latest order status
+    api: on_status
+    details:
+      - description:  Provider shares the latest order status
+        mermaid: >-
+          sequenceDiagram
+            title Order Fulfillment
+            participant Buyer Platform (BAP)
+            participant Provider Platform (BPP)
+            Buyer Platform (BAP)->>Provider Platform (BPP): status-Request
+            Provider Platform (BPP)-->>Buyer Platform (BAP):ACK
+            rect rgb(191, 223, 255)
+            Provider Platform (BPP)->>Buyer Platform (BAP):on_status - Provider
             Buyer Platform (BAP)-->>Provider Platform (BPP): ACK
             end
     reference: if any
     example:
       value:
-        $ref: "../../examples/gift-card/on_update/on_update_request_buyer_unsolicited.yaml"
+        $ref: "../../examples/gift-card/on_status/on_status_request_buyer.yaml"
+      
