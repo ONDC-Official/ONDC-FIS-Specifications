@@ -22,11 +22,11 @@ steps:
     reference: if any
     example:
       value:
-        $ref: "../../examples/gift-card/on_confirm/on_confirm_request.yaml"
+        $ref: "../../examples/gift-card/on_confirm/on_confirm_request_receiver_update.yaml"
   - summary: Request for correct receiver information
     api: on_status
     details:
-      - description: In the on_status with "ON_HOLD" state where the seller app is asking for updated receiver info, the tags to be shared are in fulfillments object. In this, the seller app will provide either phone or email or both requirement depending on whichever has failed
+      - description: In the on_status with "ON_HOLD" state where the seller app is asking for updated receiver info, the UPDATE_RECEIVER_INFO tags are shared only in the fulfillment that could not be delivered ("PENDING" state, F3 in this example), never in a "COMPLETED" fulfillment. In this, the seller app will provide either phone or email or both requirement depending on whichever has failed
         mermaid: >-
           sequenceDiagram
             title  Order Confirmation
@@ -45,7 +45,7 @@ steps:
   - summary: Buyer app provides the details for update
     api: update
     details:
-      - description: Buyer app provides the details for update
+      - description: Buyer app provides the corrected receiver details only for the fulfillment that the seller app flagged in on_status (the fulfillment in "PENDING" state, F3 in this example). fulfillments[].id identifies that fulfillment, its stops carry the new contact details and the UPDATE_RECEIVER_INFO tags carry the updated EMAIL / PHONE values. Fulfillments that are already "COMPLETED" must not be sent or changed.
         mermaid: >-
           sequenceDiagram
             title Order Fulfillment
@@ -64,7 +64,7 @@ steps:
   - summary: Provider shares the latest order status
     api: on_update
     details:
-      - description:  Provider shares the latest order status
+      - description: Provider acknowledges the update by updating the stops of the same "PENDING" fulfillment (F3) with the new receiver details and echoing the UPDATE_RECEIVER_INFO tags in that fulfillment. The order moves to "IN_PROGRESS" and F3 stays "PENDING" until the gift card is re-sent; "COMPLETED" fulfillments remain unchanged along with their authorization.
         mermaid: >-
           sequenceDiagram
             title Order Fulfillment
@@ -102,7 +102,7 @@ steps:
   - summary: Provider shares the latest order status
     api: on_status
     details:
-      - description:  Provider shares the latest order status
+      - description: Provider shares the latest order status once the gift card is delivered on the updated receiver details. F3 is now "COMPLETED" with its authorization type and token, and since all fulfillments are "COMPLETED" the order status is "COMPLETED".
         mermaid: >-
           sequenceDiagram
             title Order Fulfillment
