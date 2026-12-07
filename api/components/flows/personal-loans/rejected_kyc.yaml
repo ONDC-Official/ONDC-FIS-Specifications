@@ -1,0 +1,79 @@
+summary: Personal Loan - Rejected During the Journey (KYC Failure)
+details:
+  - description: A step fails on the lender's journey. The lender sends an unsolicited on_status in which the KYC step is FAILED, the fulfillment state is REJECTED and the error carries the code 80204.
+    mermaid: >-
+      sequenceDiagram
+        title Personal Loan Rejection During the Journey
+        participant Borrower Platform (BAP)
+        participant Lender Platform (BPP)
+        Borrower Platform (BAP)->>Lender Platform (BPP): select
+        Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+references: if any
+steps:
+  - summary: The borrower app sends the personal details. This select asks the lender for an offer.
+    api: select
+    details:
+      - description: The borrower app sends the personal details. This select asks the lender for an offer.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Rejection During the Journey
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+              Borrower Platform (BAP)->>Lender Platform (BPP): select
+              Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/select/select_request_offer.yaml"
+  - summary: The lender sends the offer and, in the same message, the link to its own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+    api: on_select
+    details:
+      - description: The lender sends the offer and, in the same message, the link to its own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Rejection During the Journey
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_select/on_select_request_offer.yaml"
+  - summary: "The lender sends an unsolicited on_status: KYC is FAILED, the fulfillment state is REJECTED and the error carries the code 80204."
+    api: on_status
+    details:
+      - description: "The lender sends an unsolicited on_status: KYC is FAILED, the fulfillment state is REJECTED and the error carries the code 80204."
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Rejection During the Journey
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_status/on_status_rejected_kyc.yaml"
