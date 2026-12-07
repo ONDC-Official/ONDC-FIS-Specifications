@@ -15,6 +15,9 @@ addFormats(ajv);
 require("ajv-errors")(ajv);
 const process = require("process");
 
+// Strict checks on every spec file before anything is built; exits 1 on failure.
+require("./check-yaml.js");
+
 const args = process.argv.slice(2);
 // var example_set = args[0]
 // var flow_set = args[1]
