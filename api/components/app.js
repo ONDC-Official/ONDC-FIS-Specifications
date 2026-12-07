@@ -50,8 +50,23 @@ const BUILD = {
   attributes: "attributes",
   error: "errorCode",
   tlc: "tlc",
-  checkAttributes: "checkAttributes"
+  checkAttributes: "checkAttributes",
+  refreshSchema: "refreshSchema"
 };
+
+// The published API schema (openapi, info, security, paths, components) is the
+// one in the committed build.yaml. It cannot be rebuilt from beckn-core, so the
+// build keeps it as it is, validates the examples against it, and regenerates
+// only the x-* sections. Run `node app.js refreshSchema` to rebuild the schema
+// from beckn-core on purpose.
+const SCHEMA_KEYS = ["openapi", "info", "security", "paths", "components"];
+function loadPublishedSchema() {
+  if (process.argv.includes(BUILD.refreshSchema) || !fs.existsSync(outputPath)) return null;
+  const build = yaml.load(fs.readFileSync(outputPath, "utf8"));
+  const schema = {};
+  for (const key of SCHEMA_KEYS) if (build[key] !== undefined) schema[key] = build[key];
+  return schema.paths && schema.components ? schema : null;
+}
 
 async function baseYMLFile(file) {
   try {
@@ -278,7 +293,10 @@ async function validateAttributes(attribute, schemaMap) {
 async function getSwaggerYaml(example_set, outputPath) {
   try {
     const schema = await baseYMLFile(example_yaml);
-    const baseYAML = await baseYMLFile(base_yaml);
+    const publishedSchema = loadPublishedSchema();
+    const baseYAML = publishedSchema
+      ? await $RefParser.dereference(JSON.parse(JSON.stringify(publishedSchema)))
+      : await baseYMLFile(base_yaml);
     require('./term-loan-servicing-schema').extendBLServicingSchema(baseYAML);
     const { flows, examples: exampleSets, enum: enums, tags,attributes } = schema || [];
     const { paths } = baseYAML;
@@ -333,7 +351,11 @@ async function getSwaggerYaml(example_set, outputPath) {
     const missingTags = findMissingTags(tags, exampleSets);
     console.log('Missing Tags:', JSON.stringify(missingTags, null, 2));
 
-    if (hasTrueResult) return;
+    if (hasTrueResult) {
+      // A schema, enum or tag check failed: keep the old build.yaml and fail the build.
+      process.exitCode = 1;
+      return;
+    }
 
     if (!hasTrueResult) {
       //remove these
@@ -342,6 +364,9 @@ async function getSwaggerYaml(example_set, outputPath) {
       buildSwagger(base_yaml, tempPath);
       const spec_file = fs.readFileSync(tempPath);
       const spec = yaml.load(spec_file);
+      if (publishedSchema) {
+        for (const key of SCHEMA_KEYS) if (publishedSchema[key] !== undefined) spec[key] = publishedSchema[key];
+      }
       addEnumTag(spec, schema);
       GenerateYaml(spec, examples, outputPath);
       cleanup();
