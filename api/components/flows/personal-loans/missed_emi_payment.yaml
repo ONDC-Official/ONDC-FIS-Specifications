@@ -1,0 +1,110 @@
+summary: Personal Loan - Missed EMI Payment
+details:
+  - description: After disbursal, the borrower asks to pay a missed EMI. The borrower app sends update with the payment label MISSED_EMI_PAYMENT. The lender replies with on_update carrying the quote and the payment link, and sends another on_update with the payment PAID once it has verified the payment.
+    mermaid: >-
+      sequenceDiagram
+        title Personal Loan Missed EMI Payment
+        participant Borrower Platform (BAP)
+        participant Lender Platform (BPP)
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Borrower Platform (BAP)->>Lender Platform (BPP): update
+        Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+references: if any
+steps:
+  - summary: The lender has disbursed the loan and sent the unsolicited on_confirm (DISBURSED) with the instalment schedule.
+    api: on_confirm
+    details:
+      - description: The lender has disbursed the loan and sent the unsolicited on_confirm (DISBURSED) with the instalment schedule.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Borrower Platform (BAP)->>Lender Platform (BPP): update
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_confirm/on_confirm_request_sr.yaml"
+  - summary: The borrower app asks the lender to pay a missed EMI (payment label MISSED_EMI_PAYMENT).
+    api: update
+    details:
+      - description: The borrower app asks the lender to pay a missed EMI (payment label MISSED_EMI_PAYMENT).
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+              Borrower Platform (BAP)->>Lender Platform (BPP): update
+              Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/update/update_request_missed_emi_payment.yaml"
+  - summary: The lender sends the quote (missed EMI amount (the DELAYED instalment) and the late fee) and the payment link.
+    api: on_update
+    details:
+      - description: The lender sends the quote (missed EMI amount (the DELAYED instalment) and the late fee) and the payment link.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): update
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_update/on_update_request_missed_emi_payment.yaml"
+  - summary: The lender sends an unsolicited on_update once the payment is verified. The MISSED_EMI_PAYMENT payment is PAID. The missed instalment moves from DELAYED to DEFERRED.
+    api: on_update
+    details:
+      - description: The lender sends an unsolicited on_update once the payment is verified. The MISSED_EMI_PAYMENT payment is PAID. The missed instalment moves from DELAYED to DEFERRED.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): update
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_update/on_update_request_missed_emi_payment_paid.yaml"

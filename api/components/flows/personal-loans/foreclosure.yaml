@@ -1,0 +1,110 @@
+summary: Personal Loan - Foreclosure
+details:
+  - description: After disbursal, the borrower asks to foreclose the loan. The borrower app sends update with the payment label FORECLOSURE. The lender replies with on_update carrying the quote and the payment link, and sends another on_update with the payment PAID once it has verified the payment.
+    mermaid: >-
+      sequenceDiagram
+        title Personal Loan Foreclosure
+        participant Borrower Platform (BAP)
+        participant Lender Platform (BPP)
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Borrower Platform (BAP)->>Lender Platform (BPP): update
+        Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+references: if any
+steps:
+  - summary: The lender has disbursed the loan and sent the unsolicited on_confirm (DISBURSED) with the instalment schedule.
+    api: on_confirm
+    details:
+      - description: The lender has disbursed the loan and sent the unsolicited on_confirm (DISBURSED) with the instalment schedule.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Foreclosure
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Borrower Platform (BAP)->>Lender Platform (BPP): update
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_confirm/on_confirm_request_sr.yaml"
+  - summary: The borrower app asks the lender to foreclose the loan (payment label FORECLOSURE).
+    api: update
+    details:
+      - description: The borrower app asks the lender to foreclose the loan (payment label FORECLOSURE).
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Foreclosure
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+              Borrower Platform (BAP)->>Lender Platform (BPP): update
+              Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/update/update_request_foreclosure.yaml"
+  - summary: The lender sends the quote (outstanding principal, interest up to the foreclosure date and the foreclosure charges) and the payment link.
+    api: on_update
+    details:
+      - description: The lender sends the quote (outstanding principal, interest up to the foreclosure date and the foreclosure charges) and the payment link.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Foreclosure
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): update
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_update/on_update_request_foreclosure.yaml"
+  - summary: The lender sends an unsolicited on_update once the payment is verified. The FORECLOSURE payment is PAID. The order and the fulfillment move to COMPLETED and the remaining instalments to DEFERRED.
+    api: on_update
+    details:
+      - description: The lender sends an unsolicited on_update once the payment is verified. The FORECLOSURE payment is PAID. The order and the fulfillment move to COMPLETED and the remaining instalments to DEFERRED.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Foreclosure
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): update
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_update
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_update/on_update_request_foreclosure_paid.yaml"
