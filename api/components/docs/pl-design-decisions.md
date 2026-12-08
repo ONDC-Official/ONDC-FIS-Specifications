@@ -1,6 +1,6 @@
 # Personal Loan 2.3.0: Design Decisions
 
-Personal Loan (PL) on 2.3.0 is rebuilt on the same pattern as Sachet Loan (SL) and Business Loan (BL). It carries over the decisions taken for PL in FIS12 2.0.3. The earlier PL design on the 2.3.0 base was switched off in June 2026 and is not used.
+Personal Loan (PL) on 2.3.0 is rebuilt on the same pattern as Secured Loan (SL) and Business Loan (BL). It carries over the decisions taken for PL in FIS12 2.0.3. The earlier PL design on the 2.3.0 base was switched off in June 2026 and is not used.
 
 Every PL flow and example on this branch must follow the decisions below. A change that breaks one of them should not be merged.
 
