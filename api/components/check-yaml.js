@@ -1,62 +1,112 @@
-#!/usr/bin/env node
-// Strict YAML parse check for every spec file under api/components.
-// app.js runs it first (so `node app.js` and `npm start` run it) and it exits non-zero on any error:
-// syntax errors, duplicate mapping keys, undefined aliases, duplicate anchors (which js-yaml
-// would otherwise silently override) and tab characters (js-yaml accepts a tab inside a plain
-// value, but stricter parsers such as PyYAML reject the file).
+// Strict checks on every spec file, run before the build (see app.js).
+// The build stops with exit code 1 if any check fails, so a broken file
+// cannot reach build.yaml or the Tunnel validator.
+//
+// - Every .yaml file must parse. js-yaml also rejects duplicate keys.
+// - No tab characters: stricter YAML parsers reject them.
+// - No anchor may be defined twice in the same file.
+// - Every example the spec uses (reachable from index.yaml through $ref) must
+//   use context.domain ONDC:FIS12:PL and version 2.3.0.
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
 
 const ROOT = __dirname;
-// Working-Capital-Loan and examplesOLD are kept from the 2.3.0 base but are not used on the PL branch.
-const SKIP_DIRS = new Set(["node_modules", ".git", "Working-Capital-Loan", "examplesOLD"]);
+const SKIP_DIRS = new Set(["node_modules"]);
+const DOMAIN = "ONDC:FIS12:PL";
+const VERSION = "2.3.0";
 
-function listYaml(dir, out) {
+function listYamlFiles(dir, files = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (SKIP_DIRS.has(entry.name)) continue;
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) listYaml(full, out);
-    else if (/\.ya?ml$/i.test(entry.name)) out.push(full);
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) listYamlFiles(fullPath, files);
+    else if (/\.ya?ml$/.test(entry.name)) files.push(fullPath);
   }
-  return out;
+  return files;
 }
 
-const files = listYaml(ROOT, []).sort();
-const errors = [];
-
-for (const file of files) {
-  const rel = path.relative(ROOT, file);
-  const anchors = new Map(); // anchor name -> line of first definition
-  const text = fs.readFileSync(file, "utf8");
-  text.split("\n").forEach((ln, i) => {
-    if (ln.includes("\t")) errors.push(`${rel}: tab character at line ${i + 1}`);
-  });
+// Files the spec uses: everything reachable from index.yaml through $ref.
+function referencedFiles(file, seen = new Set()) {
+  if (seen.has(file) || !fs.existsSync(file) || !/\.ya?ml$/.test(file)) return seen;
+  seen.add(file);
+  let doc;
   try {
-    yaml.load(text, {
-      filename: rel,
-      // js-yaml calls this once per node; on "close", state.anchor is that node's anchor.
-      listener(event, state) {
-        if (event !== "close" || state.anchor === null) return;
-        const line = state.line + 1;
-        if (anchors.has(state.anchor)) {
-          errors.push(
-            `${rel}: duplicate anchor &${state.anchor} (first defined near line ` +
-              `${anchors.get(state.anchor)}, again near line ${line})`
-          );
+    doc = yaml.load(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    return seen; // reported as a parse error below
+  }
+  (function walk(node) {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (node && typeof node === "object") {
+      for (const [key, value] of Object.entries(node)) {
+        if (key === "$ref" && typeof value === "string" && !value.startsWith("#")) {
+          referencedFiles(path.resolve(path.dirname(file), value.split("#")[0]), seen);
         } else {
-          anchors.set(state.anchor, line);
+          walk(value);
         }
-      },
-    });
-  } catch (err) {
-    errors.push(`${rel}: ${String(err.message).split("\n")[0]}`);
+      }
+    }
+  })(doc);
+  return seen;
+}
+const USED = referencedFiles(path.join(ROOT, "index.yaml"));
+
+function checkFile(file) {
+  const errors = [];
+  const text = fs.readFileSync(file, "utf8");
+  const lines = text.split("\n");
+
+  lines.forEach((line, i) => {
+    if (line.includes("\t")) errors.push(`line ${i + 1}: tab character`);
+  });
+
+  const anchors = {};
+  lines.forEach((line, i) => {
+    const code = line.replace(/(^|\s)#.*$/, "");
+    for (const match of code.matchAll(/(?:^|[\s[{,])&([^\s,[\]{}]+)/g)) {
+      const name = match[1];
+      if (anchors[name]) {
+        errors.push(`line ${i + 1}: anchor &${name} already defined on line ${anchors[name]}`);
+      } else {
+        anchors[name] = i + 1;
+      }
+    }
+  });
+
+  let doc;
+  try {
+    doc = yaml.load(text);
+  } catch (error) {
+    errors.push(error.message.split("\n")[0]);
+  }
+
+  if (doc && USED.has(file) && doc.context) {
+    if (doc.context.domain !== DOMAIN) {
+      errors.push(`context.domain is "${doc.context.domain}", expected "${DOMAIN}"`);
+    }
+    if (String(doc.context.version) !== VERSION) {
+      errors.push(`context.version is "${doc.context.version}", expected "${VERSION}"`);
+    }
+  }
+
+  return errors;
+}
+
+const files = listYamlFiles(ROOT);
+let failed = 0;
+for (const file of files) {
+  const errors = checkFile(file);
+  if (errors.length) {
+    failed += 1;
+    for (const error of errors) {
+      console.error(`[check-yaml] ${path.relative(ROOT, file)}: ${error}`);
+    }
   }
 }
 
-if (errors.length) {
-  console.error(`YAML parse check failed (${errors.length} error(s) in ${files.length} files):`);
-  for (const e of errors) console.error(`  - ${e}`);
+if (failed) {
+  console.error(`[check-yaml] ${failed} of ${files.length} files failed. Fix them before building.`);
   process.exit(1);
 }
-console.log(`YAML parse check passed: ${files.length} files`);
+console.log(`[check-yaml] ${files.length} files passed.`);

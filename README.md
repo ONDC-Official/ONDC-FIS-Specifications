@@ -10,6 +10,12 @@ ONDC Financial Services developer guide [link](https://ondc-official.github.io/O
 
 ## Latest Version
 
+This branch (`draft-FIS12-2.3.0-PL`) holds the Personal Loan (PL) specification only.
+
+| Product       | Domain          | Version |
+| ------------- | --------------- | ------- |
+| Personal Loan | `ONDC:FIS12:PL` | 2.3.0   |
+
 ## Earlier Versions
 
 | Version | Release Date | beckn Version                               | Comments                                                                                         |
