@@ -278,3 +278,14 @@ Validates income and tax compliance.
 
 - System-generated insights
 - Credit models
+
+---
+
+# Category ID Notes (TECH-1858)
+
+Each category ID must mean one thing on every FIS12 branch.
+
+- `LAMF` is `101118`. The term loan catalog had `" 101118"` with a leading space; the space is removed.
+- Known clash in examples not used by a live Business Loan flow: some personal loan catalogs still write `" 101118"`.
+- `101124` is `SOLE_PROPRIETORSHIP` and `101125` is `PRIVATE_LTD` in 2.3.0. In FIS12 2.0.3 these IDs meant `BUREAU_LOAN` and `PRE_QUALIFIER`. Keep the 2.3.0 meaning and do not reuse them for those categories.
+- `101212` is `AA_BANKING`.
