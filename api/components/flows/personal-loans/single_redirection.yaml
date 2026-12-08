@@ -1,11 +1,15 @@
 summary: Personal Loan - Single Redirection
 details:
-  - description: The lender returns the offer and the link to its own journey in one on_select. The borrower completes KYC, bank account verification, repayment setup and the loan agreement on the lender's pages. The lender reports each step in an unsolicited on_status and confirms the order with an unsolicited on_confirm once the loan is disbursed. There is no init, on_init or BAP confirm.
+  - description: The borrower app submits the personal details in search and the lender sends the offer in on_search. The borrower accepts it in select, and the lender returns the offer with the link to its own journey in on_select. The borrower completes KYC, bank account verification, repayment setup and the loan agreement on the lender's pages. The lender reports each step in an unsolicited on_status and confirms the order with an unsolicited on_confirm once the loan is disbursed. There is no init, on_init or BAP confirm.
     mermaid: >-
       sequenceDiagram
         title Personal Loan Single Redirection
         participant Borrower Platform (BAP)
         participant Lender Platform (BPP)
+        Borrower Platform (BAP)->>Lender Platform (BPP): search
+        Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         Borrower Platform (BAP)->>Lender Platform (BPP): select
         Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
         Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -26,15 +30,93 @@ details:
         Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
 references: if any
 steps:
-  - summary: The borrower app sends the personal details. This select asks the lender for an offer.
-    api: select
+  - summary: The borrower app submits the personal details form from the catalog. In 2.3.0 a form sent in on_search is submitted in search.
+    api: search
     details:
-      - description: The borrower app sends the personal details. This select asks the lender for an offer.
+      - description: The borrower app submits the personal details form from the catalog. In 2.3.0 a form sent in on_search is submitted in search.
         mermaid: >-
           sequenceDiagram
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+              Borrower Platform (BAP)->>Lender Platform (BPP): search
+              Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/search/search_request_offer.yaml"
+  - summary: "The lender sends the offer: the loan terms (LOAN_INFO), the amounts (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS."
+    api: on_search
+    details:
+      - description: "The lender sends the offer: the loan terms (LOAN_INFO), the amounts (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS."
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Single Redirection
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_search/on_search_request_offer.yaml"
+  - summary: The borrower accepts the offer. The select names the offer (child item).
+    api: select
+    details:
+      - description: The borrower accepts the offer. The select names the offer (child item).
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Single Redirection
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             rect rgb(191, 223, 255)
               Borrower Platform (BAP)->>Lender Platform (BPP): select
               Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
@@ -59,15 +141,19 @@ steps:
     example:
       value:
         $ref: "../../examples/personal-loans/select/select_request_offer.yaml"
-  - summary: The lender sends the offer and, in the same message, the link to its own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+  - summary: The lender confirms the accepted offer with the quote and, in the same message, sends the link to its own loan journey (SINGLE_REDIRECTION). LOAN_OFFER is COMPLETED.
     api: on_select
     details:
-      - description: The lender sends the offer and, in the same message, the link to its own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+      - description: The lender confirms the accepted offer with the quote and, in the same message, sends the link to its own loan journey (SINGLE_REDIRECTION). LOAN_OFFER is COMPLETED.
         mermaid: >-
           sequenceDiagram
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             rect rgb(191, 223, 255)
@@ -92,15 +178,19 @@ steps:
     example:
       value:
         $ref: "../../examples/personal-loans/on_select/on_select_request_offer.yaml"
-  - summary: The lender sends an unsolicited on_status after the borrower accepts the offer and completes KYC on the lender's journey.
+  - summary: The lender sends an unsolicited on_status after the borrower completes KYC on the lender's journey. SINGLE_REDIRECTION is IN_PROGRESS.
     api: on_status
     details:
-      - description: The lender sends an unsolicited on_status after the borrower accepts the offer and completes KYC on the lender's journey.
+      - description: The lender sends an unsolicited on_status after the borrower completes KYC on the lender's journey. SINGLE_REDIRECTION is IN_PROGRESS.
         mermaid: >-
           sequenceDiagram
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -134,6 +224,10 @@ steps:
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -167,6 +261,10 @@ steps:
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -191,15 +289,19 @@ steps:
     example:
       value:
         $ref: "../../examples/personal-loans/on_status/on_status_sr_repayment.yaml"
-  - summary: The lender sends an unsolicited on_status after the loan agreement is signed. The loan is SANCTIONED.
+  - summary: The lender sends an unsolicited on_status after the loan agreement is signed. The whole journey is done, so SINGLE_REDIRECTION is COMPLETED. The loan is SANCTIONED.
     api: on_status
     details:
-      - description: The lender sends an unsolicited on_status after the loan agreement is signed. The loan is SANCTIONED.
+      - description: The lender sends an unsolicited on_status after the loan agreement is signed. The whole journey is done, so SINGLE_REDIRECTION is COMPLETED. The loan is SANCTIONED.
         mermaid: >-
           sequenceDiagram
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -233,6 +335,10 @@ steps:
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -266,6 +372,10 @@ steps:
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -299,6 +409,10 @@ steps:
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
