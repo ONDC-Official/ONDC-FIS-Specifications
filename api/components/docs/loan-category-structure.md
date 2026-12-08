@@ -278,3 +278,14 @@ Validates income and tax compliance.
 
 - System-generated insights
 - Credit models
+
+---
+
+# Category ID Notes (TECH-1858)
+
+Each category ID must mean one thing on every FIS12 branch. Known clashes in the examples on this branch, to fix when those examples are next used:
+
+- `104137` is `STATEMENT_UPLOAD` in this catalog, but the dedupe examples also use it for `PRE_QUALIFIER`. Personal Loan, where dedupe is live, gives `PRE_QUALIFIER` its own ID (placeholder `PRE_QUALIFIER_ID_TBD` on the PL branch until the registry owner confirms it).
+- `LAMF` is `101118`. Some personal loan catalogs write it as `" 101118"`, with a leading space.
+- `101124` is `SOLE_PROPRIETORSHIP` and `101125` is `PRIVATE_LTD` in 2.3.0. In FIS12 2.0.3 these IDs meant `BUREAU_LOAN` and `PRE_QUALIFIER`. Keep the 2.3.0 meaning and do not reuse them for those categories.
+- `101212` is `AA_BANKING`.
