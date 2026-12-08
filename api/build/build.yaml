@@ -2800,7 +2800,7 @@ components:
           type: boolean
 x-enum:
   search:
-    context: &ref_0
+    context: &ref_1
       location:
         country:
           code:
@@ -2853,7 +2853,7 @@ x-enum:
     message:
       intent:
         category:
-          descriptor: &ref_1
+          descriptor: &ref_2
             code:
               - code: LOAN
                 description: Describes the categoty code
@@ -2879,13 +2879,25 @@ x-enum:
               - code: PRE_QUALIFIER
                 description: Describes the categoty code
                 reference: <PR/Issue/Discussion Links md format text>
+        provider:
+          items:
+            xinput:
+              head:
+                descriptor:
+                  code: &ref_0
+                    - code: PERSONAL_INFORMATION
+                      description: >-
+                        Personal details form from the catalog, submitted in
+                        search
+                      reference: <PR/Issue/Discussion Links md format text>
+                headings: *ref_0
   on_search:
-    context: *ref_0
+    context: *ref_1
     message:
       catalog:
         providers:
           items:
-            descriptor: &ref_2
+            descriptor: &ref_3
               code:
                 - code: LOAN
                   description: Describes item descriptor code
@@ -2894,7 +2906,7 @@ x-enum:
                   description: Describes item descriptor code
                   reference: <PR/Issue/Discussion Links md format text>
             xinput:
-              form_response: &ref_3
+              form_response: &ref_4
                 status:
                   - code: PENDING
                     description: Describes the current state of the request.
@@ -2932,7 +2944,7 @@ x-enum:
                     description: Describes the form heading
                     reference: <PR/Issue/Discussion Links md format text>
           categories:
-            descriptor: *ref_1
+            descriptor: *ref_2
           fulfillments: &ref_5
             state:
               descriptor:
@@ -3072,29 +3084,22 @@ x-enum:
                         dedupe check
                       reference: <PR/Issue/Discussion Links md format text>
   select:
-    context: *ref_0
+    context: *ref_1
     message:
       order:
         items:
-          descriptor: *ref_2
+          descriptor: *ref_3
           xinput:
-            form_response: *ref_3
-            head:
-              descriptor:
-                code: &ref_4
-                  - code: PERSONAL_INFORMATION
-                    description: Personal Information
-                    reference: <PR/Issue/Discussion Links md format text>
-              headings: *ref_4
+            form_response: *ref_4
         fulfillments: *ref_5
   on_select:
-    context: *ref_0
+    context: *ref_1
     message:
       order:
         items:
-          descriptor: *ref_2
+          descriptor: *ref_3
           xinput:
-            form_response: *ref_3
+            form_response: *ref_4
             head:
               descriptor:
                 code: &ref_6
@@ -3172,7 +3177,7 @@ x-enum:
                 reference: <PR/Issue/Discussion Links md format text>
         fulfillments: *ref_5
   on_confirm: &ref_14
-    context: *ref_0
+    context: *ref_1
     message:
       order:
         status:
@@ -3192,9 +3197,9 @@ x-enum:
                 description: Loan cancellation document
                 reference: <PR/Issue/Discussion Links md format text>
         items:
-          descriptor: *ref_2
+          descriptor: *ref_3
           xinput:
-            form_response: *ref_3
+            form_response: *ref_4
         payments: &ref_15
           type:
             - code: ON_ORDER
@@ -3269,10 +3274,10 @@ x-enum:
                 - *ref_12
         quote: *ref_13
   status:
-    context: *ref_0
+    context: *ref_1
   on_status: *ref_14
   update:
-    context: *ref_0
+    context: *ref_1
     message:
       update_target:
         - code: payments
@@ -4022,7 +4027,8 @@ x-flows:
       - description: >-
           Before asking for an offer, the borrower app checks with the lender
           whether it will accept the lead. The lender accepts it, and the
-          borrower app then asks for the offer.
+          borrower app then submits the personal details in search to get the
+          offer.
         mermaid: |-
           sequenceDiagram
             title Personal Loan Dedupe Check
@@ -4032,9 +4038,9 @@ x-flows:
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
@@ -4058,9 +4064,9 @@ x-flows:
                 end
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
@@ -4115,13 +4121,13 @@ x-flows:
                   Lender Platform (BPP)->>Borrower Platform (BAP): on_select
                   Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_33
+          value: &ref_42
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -4176,13 +4182,13 @@ x-flows:
                       descriptor:
                         code: ACCEPTED
       - summary: >-
-          The borrower app sends the personal details the borrower filled in on
-          its own screen. This select asks the lender for an offer.
-        api: select
+          The borrower app submits the personal details form from the catalog.
+          In 2.3.0 a form sent in on_search is submitted in search.
+        api: search
         details:
           - description: >-
-              The borrower app sends the personal details the borrower filled in
-              on its own screen. This select asks the lender for an offer.
+              The borrower app submits the personal details form from the
+              catalog. In 2.3.0 a form sent in on_search is submitted in search.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Dedupe Check
@@ -4193,10 +4199,10 @@ x-flows:
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                  Borrower Platform (BAP)->>Lender Platform (BPP): select
+                  Borrower Platform (BAP)->>Lender Platform (BPP): search
                   Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
@@ -4208,7 +4214,7 @@ x-flows:
                   code: IND
                 city:
                   code: '*'
-              action: select
+              action: search
               version: 2.3.0
               bap_id: bap.example.com
               bap_uri: https://bap.example.com
@@ -4219,47 +4225,62 @@ x-flows:
               timestamp: '2026-06-05T09:10:05.000Z'
               ttl: PT10M
             message:
-              order:
+              intent:
                 provider:
                   id: PROVIDER_ID
-                items:
-                  - id: ITEM_ID_PERSONAL_LOAN
-                    xinput:
-                      head:
-                        descriptor:
-                          name: Personal Information
-                          code: PERSONAL_INFORMATION
-                      form:
-                        id: F01
-                        data:
-                          pan: RKUIS4815T
-                          panName: John Doe
-                          dob: 17/11/1991
-                          gender: Male
-                          contactNumber: '9999999999'
-                          personalEmail: john.doe@example.com
-                          officialEmail: john.doe@acme.example.com
-                          employmentType: Salaried
-                          income: '85000'
-                          companyName: Acme Technologies
-                          udyamNumber: UDYAM-KR-03-0012345
-                          addressL1: 12 MG Road
-                          addressL2: Ashok Nagar
-                          city: Bengaluru
-                          state: Karnataka
-                          pincode: '560001'
-                          endUse: Travel
-                          bureauConsent: true
-                fulfillments:
-                  - id: F1
+                  items:
+                    - id: ITEM_ID_PERSONAL_LOAN
+                      xinput:
+                        head:
+                          descriptor:
+                            name: Personal Information
+                            code: PERSONAL_INFORMATION
+                        form:
+                          id: F01
+                          data:
+                            pan: RKUIS4815T
+                            panName: John Doe
+                            dob: 17/11/1991
+                            gender: Male
+                            contactNumber: '9999999999'
+                            personalEmail: john.doe@example.com
+                            officialEmail: john.doe@acme.example.com
+                            employmentType: Salaried
+                            income: '85000'
+                            companyName: Acme Technologies
+                            udyamNumber: UDYAM-KR-03-0012345
+                            addressL1: 12 MG Road
+                            addressL2: Ashok Nagar
+                            city: Bengaluru
+                            state: Karnataka
+                            pincode: '560001'
+                            endUse: Travel
+                            bureauConsent: true
+                payment:
+                  collected_by: BPP
+                tags:
+                  - display: false
+                    descriptor:
+                      name: BAP Terms of Engagement
+                      code: BAP_TERMS
+                    list:
+                      - descriptor:
+                          code: STATIC_TERMS
+                        value: >-
+                          https://bap.credit.becknprotocol.io/personal-loan/loans/personal-loan
+                      - descriptor:
+                          code: OFFLINE_CONTRACT
+                        value: 'true'
       - summary: >-
-          The lender sends the offer and, in the same message, the link to its
-          own loan journey (SINGLE_REDIRECTION).
-        api: on_select
+          The lender sends the offer: the loan terms (LOAN_INFO), the amounts
+          (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION is COMPLETED
+          and LOAN_OFFER is IN_PROGRESS.
+        api: on_search
         details:
           - description: >-
-              The lender sends the offer and, in the same message, the link to
-              its own loan journey (SINGLE_REDIRECTION).
+              The lender sends the offer: the loan terms (LOAN_INFO), the
+              amounts (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION
+              is COMPLETED and LOAN_OFFER is IN_PROGRESS.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Dedupe Check
@@ -4269,6 +4290,379 @@ x-flows:
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                rect rgb(191, 223, 255)
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+        reference: if any
+        example:
+          value: &ref_26
+            context:
+              domain: ONDC:FIS12:PL
+              location:
+                country:
+                  code: IND
+                city:
+                  code: '*'
+              action: on_search
+              version: 2.3.0
+              bap_id: bap.example.com
+              bap_uri: https://bap.example.com
+              bpp_id: bpp.example.com
+              bpp_uri: https://bpp.example.com
+              transaction_id: 4179de3c-7088-4732-9786-e1fdba540b56
+              message_id: 6b1d2f4e-3c2a-4f8e-9b7a-2d5c8e1f0a93
+              timestamp: '2026-06-05T09:10:20.000Z'
+              ttl: PT30M
+            message:
+              catalog:
+                descriptor:
+                  name: ICICI Bank
+                providers:
+                  - id: PROVIDER_ID
+                    descriptor:
+                      images:
+                        - url: >-
+                            https://www.icicibank.com/content/dam/icicibank/india/assets/images/header/logo.png
+                          size_type: sm
+                      name: ICICI Bank
+                      short_desc: ICICI Bank Ltd
+                      long_desc: ICICI Bank Ltd, India.
+                    tags:
+                      - descriptor:
+                          code: CONTACT_INFO
+                          name: Contact Info
+                        list:
+                          - descriptor:
+                              code: GRO_NAME
+                              name: Gro name
+                            value: ICICI
+                          - descriptor:
+                              code: GRO_EMAIL
+                              name: Gro email
+                            value: lifeline@iciciprulife.com
+                          - descriptor:
+                              code: GRO_CONTACT_NUMBER
+                              name: Gro contact number
+                            value: 1860 266 7766
+                          - descriptor:
+                              code: GRO_DESIGNATION
+                              name: Gro Designation
+                            value: Nodal Grievance Redressal Officer
+                          - descriptor:
+                              code: GRO_ADDRESS
+                              name: Gro Address
+                            value: >-
+                              One Indiabulls centre, Tower 1, 18th Floor Jupiter
+                              mill compound 841, Senapati Bapat Marg,
+                              Elphinstone Road, Mumbai 400013
+                          - descriptor:
+                              code: CUSTOMER_SUPPORT_LINK
+                              name: Customer support link
+                            value: >-
+                              https://buy.iciciprulife.com/buy/GrievanceRedStep.htm?execution=e1s1
+                          - descriptor:
+                              code: CUSTOMER_SUPPORT_CONTACT_NUMBER
+                              name: Customer support contact number
+                            value: 1800 INR 1080
+                          - descriptor:
+                              code: CUSTOMER_SUPPORT_EMAIL
+                              name: Customer support email
+                            value: customer.care@icicibank.com
+                      - descriptor:
+                          code: LSP_INFO
+                          name: Lsp Info
+                        list:
+                          - descriptor:
+                              code: LSP_NAME
+                              name: Lsp name
+                            value: ICICI_LSP
+                          - descriptor:
+                              code: LSP_EMAIL
+                              name: Lsp email
+                            value: lsp@iciciprulife.com
+                          - descriptor:
+                              code: LSP_CONTACT_NUMBER
+                              name: Lsp contact number
+                            value: 1860 266 7766
+                          - descriptor:
+                              code: LSP_ADDRESS
+                              name: Lsp Address
+                            value: >-
+                              One Indiabulls centre, Tower 1, 18th Floor Jupiter
+                              mill compound 841, Senapati Bapat Marg,
+                              Elphinstone Road, Mumbai 400013
+                    items:
+                      - id: ITEM_ID_PERSONAL_LOAN
+                        descriptor:
+                          code: LOAN
+                          name: Personal Loan
+                        category_ids:
+                          - '101111'
+                          - '101117'
+                          - '101211'
+                        fulfillment_ids:
+                          - F1
+                        matched: true
+                        recommended: true
+                      - id: CHILD_ITEM_ID_PERSONAL_LOAN_1
+                        parent_item_id: ITEM_ID_PERSONAL_LOAN
+                        descriptor:
+                          code: LOAN
+                          name: Personal Loan
+                        category_ids:
+                          - '101111'
+                          - '101117'
+                          - '101211'
+                        fulfillment_ids:
+                          - F1
+                        price:
+                          currency: INR
+                          value: '217489.09'
+                        tags:
+                          - descriptor:
+                              code: LOAN_INFO
+                              name: Information
+                            list:
+                              - descriptor:
+                                  code: INTEREST_RATE
+                                  name: Interest Rate
+                                  short_desc: Loans starting from 14% (p.a)
+                                value: 14 %
+                              - descriptor:
+                                  code: TERM
+                                  name: Loan Term
+                                  short_desc: Loan duration 12 months
+                                value: P12M
+                              - descriptor:
+                                  code: INTEREST_RATE_TYPE
+                                  name: Interest rate type
+                                  short_desc: Fixed Interest type
+                                value: FIXED
+                              - descriptor:
+                                  code: APPLICATION_FEE
+                                  name: Application Fees
+                                  short_desc: Application Fees
+                                value: 0 INR
+                              - descriptor:
+                                  code: FORECLOSURE_FEE
+                                  name: Foreclosure Penalty
+                                  short_desc: Loan Foreclosure Penalty
+                                value: 2 %
+                              - descriptor:
+                                  code: INTEREST_RATE_CONVERSION_CHARGE
+                                  name: Interest rate conversion charges
+                                  short_desc: Interest rate conversion charges
+                                value: 0 INR
+                              - descriptor:
+                                  code: DELAY_PENALTY_FEE
+                                  name: Delayed payments penalty
+                                  short_desc: Delayed payments penalty
+                                value: 2 %
+                              - descriptor:
+                                  code: OTHER_PENALTY_FEE
+                                  name: Other Penal Charges
+                                  short_desc: Other Penal Charges
+                                value: 0 %
+                              - descriptor:
+                                  code: ANNUAL_PERCENTAGE_RATE
+                                  name: Annual Percentage Rate
+                                  short_desc: >-
+                                    Effective annualized interest rate in
+                                    percentage computed on net disbursed amount
+                                    using IRR approach and reducing balance
+                                    method
+                                value: 15.92 %
+                              - descriptor:
+                                  code: REPAYMENT_FREQUENCY
+                                  name: Repayment Frequency
+                                  short_desc: Repayment Frequency by borrower
+                                value: P1M
+                              - descriptor:
+                                  code: NUMBER_OF_INSTALLMENTS_OF_REPAYMENT
+                                  name: Number of installments of repayment
+                                  short_desc: >-
+                                    Number of installments borrower has to make
+                                    to payback the loan
+                                value: '12'
+                              - descriptor:
+                                  code: TNC_LINK
+                                  name: Terms & Conditions
+                                  short_desc: Terms and Conditions
+                                value: https://bpp.example.com/personal-loan/tnc.html
+                              - descriptor:
+                                  code: COOL_OFF_PERIOD
+                                  name: Cool off period
+                                  short_desc: >-
+                                    Cooling off/look-up period during which
+                                    borrower shall not be charged any penalty
+                                value: P3D
+                              - descriptor:
+                                  code: INSTALLMENT_AMOUNT
+                                  name: Installment amount
+                                  short_desc: Each installment amount of repayment
+                                value: 17957.42 INR
+                              - descriptor:
+                                  code: KFS_LINK
+                                  name: Key Facts Statement Link
+                                  short_desc: >-
+                                    Link to the Key Fact Statement (KFS) of the
+                                    loan, returned as text/html
+                                value: https://bpp.example.com/personal-loan/kfs.html
+                          - descriptor:
+                              code: LOAN_OFFER
+                              name: Loan Offer
+                            list:
+                              - descriptor:
+                                  code: PRINCIPAL_AMOUNT
+                                  name: Principal Amount
+                                  short_desc: Loan principal
+                                value: 200000.00 INR
+                              - descriptor:
+                                  code: INTEREST_AMOUNT
+                                  name: Interest Amount
+                                  short_desc: Total interest on the loan
+                                value: 15489.09 INR
+                              - descriptor:
+                                  code: PROCESSING_FEE
+                                  name: Processing fee
+                                  short_desc: Processing fee
+                                value: 2000.00 INR
+                              - descriptor:
+                                  code: OTHER_UPFRONT_CHARGES
+                                  name: Other upfront charges
+                                  short_desc: Other upfront charges
+                                value: 0.00 INR
+                              - descriptor:
+                                  code: INSURANCE_CHARGES
+                                  name: Insurance Charges
+                                  short_desc: Insurance charges
+                                value: 0.00 INR
+                              - descriptor:
+                                  code: NET_DISBURSED_AMOUNT
+                                  name: Net disbursed amount
+                                  short_desc: Amount paid to the borrower
+                                value: 198000.00 INR
+                              - descriptor:
+                                  code: OTHER_CHARGES
+                                  name: Other charges
+                                  short_desc: Other charges
+                                value: 0.00 INR
+                              - descriptor:
+                                  code: OFFER_VALIDITY
+                                  name: Offer validity
+                                  short_desc: How long the offer is valid
+                                value: P15D
+                    fulfillments:
+                      - id: F1
+                        type: ONLINE
+                        stops:
+                          - id: '1'
+                            type: PERSONAL_INFORMATION
+                            instructions:
+                              code: COMPLETED
+                          - id: '2'
+                            parent_stop_id: '1'
+                            type: LOAN_OFFER
+                            instructions:
+                              code: IN_PROGRESS
+                          - id: '3'
+                            parent_stop_id: '2'
+                            type: SINGLE_REDIRECTION
+                            instructions:
+                              code: PENDING
+                          - id: '4'
+                            parent_stop_id: '3'
+                            type: KYC
+                            instructions:
+                              name: VKYC
+                              code: PENDING
+                          - id: '5'
+                            parent_stop_id: '4'
+                            type: BANK_ACCOUNT_VERIFICATION
+                            instructions:
+                              name: PENNY DROP
+                              code: PENDING
+                          - id: '6'
+                            parent_stop_id: '5'
+                            type: REPAYMENT
+                            instructions:
+                              name: E-MANDATE
+                              code: PENDING
+                          - id: '7'
+                            parent_stop_id: '6'
+                            type: LOAN_AGREEMENT
+                            instructions:
+                              name: AADHAR ESIGN
+                              code: PENDING
+                    payments:
+                      - type: POST_FULFILLMENT
+                        id: INSTALLMENT_ID_PERSONAL_LOAN
+                        status: NOT-PAID
+                        collected_by: BPP
+                        time:
+                          label: INSTALLMENT
+                      - type: ON_FULFILLMENT
+                        id: LOAN_DISBURSMENT_ID
+                        status: NOT-PAID
+                        collected_by: CONSUMER
+                        time:
+                          label: LOAN_DISBURSMENT
+  - summary: Personal Loan - Dedupe Rejected
+    details:
+      - description: >-
+          Before asking for an offer, the borrower app checks with the lender
+          whether it will accept the lead. The lender rejects it as a duplicate
+          lead and gives the reason code.
+        mermaid: |-
+          sequenceDiagram
+            title Personal Loan Dedupe Check
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    references: if any
+    steps:
+      - summary: >-
+          The borrower app asks the lender for a dedupe check on the
+          pre-qualifier item, with the borrower PAN, date of birth and phone.
+        api: select
+        details:
+          - description: >-
+              The borrower app asks the lender for a dedupe check on the
+              pre-qualifier item, with the borrower PAN, date of birth and
+              phone.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Dedupe Check
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                  Borrower Platform (BAP)->>Lender Platform (BPP): select
+                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: *ref_22
+      - summary: >-
+          The lender rejects the lead. The fulfillment state is REJECTED and the
+          error carries the reason code.
+        api: on_select
+        details:
+          - description: >-
+              The lender rejects the lead. The fulfillment state is REJECTED and
+              the error carries the reason code.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Dedupe Check
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
@@ -4277,7 +4671,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_26
+          value: &ref_43
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -4292,8 +4686,298 @@ x-flows:
               bpp_id: bpp.example.com
               bpp_uri: https://bpp.example.com
               transaction_id: 4179de3c-7088-4732-9786-e1fdba540b56
-              message_id: 6b1d2f4e-3c2a-4f8e-9b7a-2d5c8e1f0a93
-              timestamp: '2026-06-05T09:10:20.000Z'
+              message_id: bb579fb8-cb82-4824-be12-fcbc405b6608
+              timestamp: '2026-06-05T09:09:12.000Z'
+              ttl: PT30M
+            message:
+              order:
+                provider:
+                  id: PROVIDER_ID
+                  descriptor:
+                    images:
+                      - url: >-
+                          https://www.icicibank.com/content/dam/icicibank/india/assets/images/header/logo.png
+                        size_type: sm
+                    name: ICICI Bank
+                    short_desc: ICICI Bank Ltd
+                    long_desc: ICICI Bank Ltd, India.
+                items:
+                  - id: ITEM_ID_DEDUPE
+                    descriptor:
+                      code: PRE_QUALIFIER
+                      name: Pre Qualifier
+                    category_ids:
+                      - PRE_QUALIFIER_ID_TBD
+                    fulfillment_ids:
+                      - F9
+                fulfillments:
+                  - id: F9
+                    type: DEDUPE
+                    customer:
+                      person:
+                        dob: '1991-11-17'
+                        creds:
+                          - id: RKUIS4815T
+                            type: PAN
+                      contact:
+                        phone: '+919999999999'
+                        email: john.doe@example.com
+                    state:
+                      descriptor:
+                        code: REJECTED
+            error:
+              code: '80246'
+              message: >-
+                Lender Policy rejection. The lead is a duplicate of an existing
+                application with the lender.
+  - summary: Personal Loan - Offer
+    details:
+      - description: >-
+          The borrower app finds personal loan lenders and submits the personal
+          details form from the catalog in search. The lender sends the offer in
+          on_search. The borrower accepts it in select, and the lender returns
+          the offer with the link to its loan journey in on_select.
+        mermaid: |-
+          sequenceDiagram
+            title Personal Loan Offer
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    references: if any
+    steps:
+      - summary: The borrower app searches for personal loan lenders.
+        api: search
+        details:
+          - description: The borrower app searches for personal loan lenders.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offer
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                  Borrower Platform (BAP)->>Lender Platform (BPP): search
+                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: *ref_23
+      - summary: >-
+          The lender publishes its personal loan catalog, with the personal
+          details form (PERSONAL_INFORMATION) the borrower app must fill in.
+        api: on_search
+        details:
+          - description: >-
+              The lender publishes its personal loan catalog, with the personal
+              details form (PERSONAL_INFORMATION) the borrower app must fill in.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offer
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                rect rgb(191, 223, 255)
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: *ref_24
+      - summary: >-
+          The borrower app submits the personal details form from the catalog.
+          In 2.3.0 a form sent in on_search is submitted in search.
+        api: search
+        details:
+          - description: >-
+              The borrower app submits the personal details form from the
+              catalog. In 2.3.0 a form sent in on_search is submitted in search.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offer
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                rect rgb(191, 223, 255)
+                  Borrower Platform (BAP)->>Lender Platform (BPP): search
+                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: *ref_25
+      - summary: >-
+          The lender sends the offer: the loan terms (LOAN_INFO), the amounts
+          (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION is COMPLETED
+          and LOAN_OFFER is IN_PROGRESS.
+        api: on_search
+        details:
+          - description: >-
+              The lender sends the offer: the loan terms (LOAN_INFO), the
+              amounts (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION
+              is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offer
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                rect rgb(191, 223, 255)
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: *ref_26
+      - summary: >-
+          The borrower accepts the offer. The select names the offer (child
+          item).
+        api: select
+        details:
+          - description: >-
+              The borrower accepts the offer. The select names the offer (child
+              item).
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offer
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                rect rgb(191, 223, 255)
+                  Borrower Platform (BAP)->>Lender Platform (BPP): select
+                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: &ref_27
+            context:
+              domain: ONDC:FIS12:PL
+              location:
+                country:
+                  code: IND
+                city:
+                  code: '*'
+              action: select
+              version: 2.3.0
+              bap_id: bap.example.com
+              bap_uri: https://bap.example.com
+              bpp_id: bpp.example.com
+              bpp_uri: https://bpp.example.com
+              transaction_id: 4179de3c-7088-4732-9786-e1fdba540b56
+              message_id: 8c3e5a7d-2f14-4b6c-9e0a-5d7f9b1c3e24
+              timestamp: '2026-06-05T09:11:00.000Z'
+              ttl: PT10M
+            message:
+              order:
+                provider:
+                  id: PROVIDER_ID
+                items:
+                  - id: CHILD_ITEM_ID_PERSONAL_LOAN_1
+                    parent_item_id: ITEM_ID_PERSONAL_LOAN
+                fulfillments:
+                  - id: F1
+      - summary: >-
+          The lender confirms the accepted offer with the quote and, in the same
+          message, sends the link to its own loan journey (SINGLE_REDIRECTION).
+          LOAN_OFFER is COMPLETED.
+        api: on_select
+        details:
+          - description: >-
+              The lender confirms the accepted offer with the quote and, in the
+              same message, sends the link to its own loan journey
+              (SINGLE_REDIRECTION). LOAN_OFFER is COMPLETED.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offer
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                rect rgb(191, 223, 255)
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+        reference: if any
+        example:
+          value: &ref_28
+            context:
+              domain: ONDC:FIS12:PL
+              location:
+                country:
+                  code: IND
+                city:
+                  code: '*'
+              action: on_select
+              version: 2.3.0
+              bap_id: bap.example.com
+              bap_uri: https://bap.example.com
+              bpp_id: bpp.example.com
+              bpp_uri: https://bpp.example.com
+              transaction_id: 4179de3c-7088-4732-9786-e1fdba540b56
+              message_id: 8c3e5a7d-2f14-4b6c-9e0a-5d7f9b1c3e24
+              timestamp: '2026-06-05T09:11:15.000Z'
               ttl: PT30M
             message:
               order:
@@ -4391,10 +5075,6 @@ x-flows:
                         descriptor:
                           name: Complete your loan journey
                           code: SINGLE_REDIRECTION
-                        index:
-                          min: 0
-                          cur: 0
-                          max: 0
                         headings:
                           - SINGLE_REDIRECTION
                       form:
@@ -4506,7 +5186,7 @@ x-flows:
                         parent_stop_id: '1'
                         type: LOAN_OFFER
                         instructions:
-                          code: IN_PROGRESS
+                          code: COMPLETED
                       - id: '3'
                         parent_stop_id: '2'
                         type: SINGLE_REDIRECTION
@@ -4571,154 +5251,34 @@ x-flows:
                         currency: INR
                         value: '0.00'
                   ttl: P15D
-  - summary: Personal Loan - Dedupe Rejected
+  - summary: Personal Loan - No Offer (CIBIL Rejection)
     details:
       - description: >-
-          Before asking for an offer, the borrower app checks with the lender
-          whether it will accept the lead. The lender rejects it as a duplicate
-          lead and gives the reason code.
+          The lender cannot make an offer because the bureau score does not meet
+          the lender's criteria. The on_search carries no offer, only the error
+          with the reason code.
         mermaid: |-
           sequenceDiagram
-            title Personal Loan Dedupe Check
-            participant Borrower Platform (BAP)
-            participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-    references: if any
-    steps:
-      - summary: >-
-          The borrower app asks the lender for a dedupe check on the
-          pre-qualifier item, with the borrower PAN, date of birth and phone.
-        api: select
-        details:
-          - description: >-
-              The borrower app asks the lender for a dedupe check on the
-              pre-qualifier item, with the borrower PAN, date of birth and
-              phone.
-            mermaid: |-
-              sequenceDiagram
-                title Personal Loan Dedupe Check
-                participant Borrower Platform (BAP)
-                participant Lender Platform (BPP)
-                rect rgb(191, 223, 255)
-                  Borrower Platform (BAP)->>Lender Platform (BPP): select
-                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-        reference: if any
-        example:
-          value: *ref_22
-      - summary: >-
-          The lender rejects the lead. The fulfillment state is REJECTED and the
-          error carries the reason code.
-        api: on_select
-        details:
-          - description: >-
-              The lender rejects the lead. The fulfillment state is REJECTED and
-              the error carries the reason code.
-            mermaid: |-
-              sequenceDiagram
-                title Personal Loan Dedupe Check
-                participant Borrower Platform (BAP)
-                participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                rect rgb(191, 223, 255)
-                  Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                end
-        reference: if any
-        example:
-          value: &ref_34
-            context:
-              domain: ONDC:FIS12:PL
-              location:
-                country:
-                  code: IND
-                city:
-                  code: '*'
-              action: on_select
-              version: 2.3.0
-              bap_id: bap.example.com
-              bap_uri: https://bap.example.com
-              bpp_id: bpp.example.com
-              bpp_uri: https://bpp.example.com
-              transaction_id: 4179de3c-7088-4732-9786-e1fdba540b56
-              message_id: bb579fb8-cb82-4824-be12-fcbc405b6608
-              timestamp: '2026-06-05T09:09:12.000Z'
-              ttl: PT30M
-            message:
-              order:
-                provider:
-                  id: PROVIDER_ID
-                  descriptor:
-                    images:
-                      - url: >-
-                          https://www.icicibank.com/content/dam/icicibank/india/assets/images/header/logo.png
-                        size_type: sm
-                    name: ICICI Bank
-                    short_desc: ICICI Bank Ltd
-                    long_desc: ICICI Bank Ltd, India.
-                items:
-                  - id: ITEM_ID_DEDUPE
-                    descriptor:
-                      code: PRE_QUALIFIER
-                      name: Pre Qualifier
-                    category_ids:
-                      - PRE_QUALIFIER_ID_TBD
-                    fulfillment_ids:
-                      - F9
-                fulfillments:
-                  - id: F9
-                    type: DEDUPE
-                    customer:
-                      person:
-                        dob: '1991-11-17'
-                        creds:
-                          - id: RKUIS4815T
-                            type: PAN
-                      contact:
-                        phone: '+919999999999'
-                        email: john.doe@example.com
-                    state:
-                      descriptor:
-                        code: REJECTED
-            error:
-              code: '80246'
-              message: >-
-                Lender Policy rejection. The lead is a duplicate of an existing
-                application with the lender.
-  - summary: Personal Loan - Offer
-    details:
-      - description: >-
-          The borrower app finds personal loan lenders, the borrower fills in
-          the personal details form from the catalog, and the lender returns the
-          offer with the link to its loan journey.
-        mermaid: |-
-          sequenceDiagram
-            title Personal Loan Offer
+            title Personal Loan No Offer
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
             Borrower Platform (BAP)->>Lender Platform (BPP): search
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_search
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
-      - summary: The borrower app searches for personal loan lenders.
+      - summary: >-
+          The borrower app submits the personal details form from the catalog.
+          In 2.3.0 a form sent in on_search is submitted in search.
         api: search
         details:
-          - description: The borrower app searches for personal loan lenders.
+          - description: >-
+              The borrower app submits the personal details form from the
+              catalog. In 2.3.0 a form sent in on_search is submitted in search.
             mermaid: |-
               sequenceDiagram
-                title Personal Loan Offer
+                title Personal Loan No Offer
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
@@ -4727,24 +5287,16 @@ x-flows:
                 end
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_23
-      - summary: >-
-          The lender publishes its personal loan catalog, with the personal
-          details form the borrower app must fill in.
+          value: *ref_25
+      - summary: The lender sends no offer. The error carries the reason code.
         api: on_search
         details:
-          - description: >-
-              The lender publishes its personal loan catalog, with the personal
-              details form the borrower app must fill in.
+          - description: The lender sends no offer. The error carries the reason code.
             mermaid: |-
               sequenceDiagram
-                title Personal Loan Offer
+                title Personal Loan No Offer
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
                 Borrower Platform (BAP)->>Lender Platform (BPP): search
@@ -4753,122 +5305,9 @@ x-flows:
                   Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                   Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_24
-      - summary: >-
-          The borrower app sends the personal details the borrower filled in on
-          its own screen. This select asks the lender for an offer.
-        api: select
-        details:
-          - description: >-
-              The borrower app sends the personal details the borrower filled in
-              on its own screen. This select asks the lender for an offer.
-            mermaid: |-
-              sequenceDiagram
-                title Personal Loan Offer
-                participant Borrower Platform (BAP)
-                participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): search
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                rect rgb(191, 223, 255)
-                  Borrower Platform (BAP)->>Lender Platform (BPP): select
-                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-        reference: if any
-        example:
-          value: *ref_25
-      - summary: >-
-          The lender sends the offer and, in the same message, the link to its
-          own loan journey (SINGLE_REDIRECTION).
-        api: on_select
-        details:
-          - description: >-
-              The lender sends the offer and, in the same message, the link to
-              its own loan journey (SINGLE_REDIRECTION).
-            mermaid: |-
-              sequenceDiagram
-                title Personal Loan Offer
-                participant Borrower Platform (BAP)
-                participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): search
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                rect rgb(191, 223, 255)
-                  Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                end
-        reference: if any
-        example:
-          value: *ref_26
-  - summary: Personal Loan - No Offer (CIBIL Rejection)
-    details:
-      - description: >-
-          The lender cannot make an offer because the bureau score does not meet
-          the lender's criteria. The on_select carries no offer, only the error
-          with the reason code.
-        mermaid: |-
-          sequenceDiagram
-            title Personal Loan No Offer
-            participant Borrower Platform (BAP)
-            participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-    references: if any
-    steps:
-      - summary: >-
-          The borrower app sends the personal details the borrower filled in on
-          its own screen. This select asks the lender for an offer.
-        api: select
-        details:
-          - description: >-
-              The borrower app sends the personal details the borrower filled in
-              on its own screen. This select asks the lender for an offer.
-            mermaid: |-
-              sequenceDiagram
-                title Personal Loan No Offer
-                participant Borrower Platform (BAP)
-                participant Lender Platform (BPP)
-                rect rgb(191, 223, 255)
-                  Borrower Platform (BAP)->>Lender Platform (BPP): select
-                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-        reference: if any
-        example:
-          value: *ref_25
-      - summary: The lender sends no offer. The error carries the reason code.
-        api: on_select
-        details:
-          - description: The lender sends no offer. The error carries the reason code.
-            mermaid: |-
-              sequenceDiagram
-                title Personal Loan No Offer
-                participant Borrower Platform (BAP)
-                participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                rect rgb(191, 223, 255)
-                  Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                end
-        reference: if any
-        example:
-          value: &ref_37
+          value: &ref_35
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -4876,7 +5315,7 @@ x-flows:
                   code: IND
                 city:
                   code: '*'
-              action: on_select
+              action: on_search
               version: 2.3.0
               bap_id: bap.example.com
               bap_uri: https://bap.example.com
@@ -4895,43 +5334,43 @@ x-flows:
     details:
       - description: >-
           The lender cannot make an offer because the lender does not serve the
-          borrower's pincode. The on_select carries no offer, only the error
+          borrower's pincode. The on_search carries no offer, only the error
           with the reason code.
         mermaid: |-
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
-          The borrower app sends the personal details the borrower filled in on
-          its own screen. This select asks the lender for an offer.
-        api: select
+          The borrower app submits the personal details form from the catalog.
+          In 2.3.0 a form sent in on_search is submitted in search.
+        api: search
         details:
           - description: >-
-              The borrower app sends the personal details the borrower filled in
-              on its own screen. This select asks the lender for an offer.
+              The borrower app submits the personal details form from the
+              catalog. In 2.3.0 a form sent in on_search is submitted in search.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                  Borrower Platform (BAP)->>Lender Platform (BPP): select
+                  Borrower Platform (BAP)->>Lender Platform (BPP): search
                   Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_25
       - summary: The lender sends no offer. The error carries the reason code.
-        api: on_select
+        api: on_search
         details:
           - description: The lender sends no offer. The error carries the reason code.
             mermaid: |-
@@ -4939,15 +5378,15 @@ x-flows:
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                  Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                   Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
-          value: &ref_38
+          value: &ref_36
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -4955,7 +5394,7 @@ x-flows:
                   code: IND
                 city:
                   code: '*'
-              action: on_select
+              action: on_search
               version: 2.3.0
               bap_id: bap.example.com
               bap_uri: https://bap.example.com
@@ -4974,43 +5413,43 @@ x-flows:
     details:
       - description: >-
           The lender cannot make an offer because the application is outside the
-          lender's limits. The on_select carries no offer, only the error with
+          lender's limits. The on_search carries no offer, only the error with
           the reason code.
         mermaid: |-
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
-          The borrower app sends the personal details the borrower filled in on
-          its own screen. This select asks the lender for an offer.
-        api: select
+          The borrower app submits the personal details form from the catalog.
+          In 2.3.0 a form sent in on_search is submitted in search.
+        api: search
         details:
           - description: >-
-              The borrower app sends the personal details the borrower filled in
-              on its own screen. This select asks the lender for an offer.
+              The borrower app submits the personal details form from the
+              catalog. In 2.3.0 a form sent in on_search is submitted in search.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                  Borrower Platform (BAP)->>Lender Platform (BPP): select
+                  Borrower Platform (BAP)->>Lender Platform (BPP): search
                   Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_25
       - summary: The lender sends no offer. The error carries the reason code.
-        api: on_select
+        api: on_search
         details:
           - description: The lender sends no offer. The error carries the reason code.
             mermaid: |-
@@ -5018,15 +5457,15 @@ x-flows:
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                  Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                   Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
-          value: &ref_39
+          value: &ref_37
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -5034,7 +5473,7 @@ x-flows:
                   code: IND
                 city:
                   code: '*'
-              action: on_select
+              action: on_search
               version: 2.3.0
               bap_id: bap.example.com
               bap_uri: https://bap.example.com
@@ -5053,43 +5492,43 @@ x-flows:
     details:
       - description: >-
           The lender cannot make an offer because the lender's policy terms do
-          not allow an offer. The on_select carries no offer, only the error
+          not allow an offer. The on_search carries no offer, only the error
           with the reason code.
         mermaid: |-
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
-          The borrower app sends the personal details the borrower filled in on
-          its own screen. This select asks the lender for an offer.
-        api: select
+          The borrower app submits the personal details form from the catalog.
+          In 2.3.0 a form sent in on_search is submitted in search.
+        api: search
         details:
           - description: >-
-              The borrower app sends the personal details the borrower filled in
-              on its own screen. This select asks the lender for an offer.
+              The borrower app submits the personal details form from the
+              catalog. In 2.3.0 a form sent in on_search is submitted in search.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                  Borrower Platform (BAP)->>Lender Platform (BPP): select
+                  Borrower Platform (BAP)->>Lender Platform (BPP): search
                   Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_25
       - summary: The lender sends no offer. The error carries the reason code.
-        api: on_select
+        api: on_search
         details:
           - description: The lender sends no offer. The error carries the reason code.
             mermaid: |-
@@ -5097,15 +5536,15 @@ x-flows:
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                  Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_search
                   Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
-          value: &ref_40
+          value: &ref_38
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -5113,7 +5552,7 @@ x-flows:
                   code: IND
                 city:
                   code: '*'
-              action: on_select
+              action: on_search
               version: 2.3.0
               bap_id: bap.example.com
               bap_uri: https://bap.example.com
@@ -5131,7 +5570,9 @@ x-flows:
   - summary: Personal Loan - Single Redirection
     details:
       - description: >-
-          The lender returns the offer and the link to its own journey in one
+          The borrower app submits the personal details in search and the lender
+          sends the offer in on_search. The borrower accepts it in select, and
+          the lender returns the offer with the link to its own journey in
           on_select. The borrower completes KYC, bank account verification,
           repayment setup and the loan agreement on the lender's pages. The
           lender reports each step in an unsolicited on_status and confirms the
@@ -5142,6 +5583,10 @@ x-flows:
             title Personal Loan Single Redirection
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -5163,18 +5608,104 @@ x-flows:
     references: if any
     steps:
       - summary: >-
-          The borrower app sends the personal details. This select asks the
-          lender for an offer.
-        api: select
+          The borrower app submits the personal details form from the catalog.
+          In 2.3.0 a form sent in on_search is submitted in search.
+        api: search
         details:
           - description: >-
-              The borrower app sends the personal details. This select asks the
-              lender for an offer.
+              The borrower app submits the personal details form from the
+              catalog. In 2.3.0 a form sent in on_search is submitted in search.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Single Redirection
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                  Borrower Platform (BAP)->>Lender Platform (BPP): search
+                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: *ref_25
+      - summary: >-
+          The lender sends the offer: the loan terms (LOAN_INFO), the amounts
+          (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION is COMPLETED
+          and LOAN_OFFER is IN_PROGRESS.
+        api: on_search
+        details:
+          - description: >-
+              The lender sends the offer: the loan terms (LOAN_INFO), the
+              amounts (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION
+              is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Single Redirection
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                rect rgb(191, 223, 255)
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: *ref_26
+      - summary: >-
+          The borrower accepts the offer. The select names the offer (child
+          item).
+        api: select
+        details:
+          - description: >-
+              The borrower accepts the offer. The select names the offer (child
+              item).
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Single Redirection
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
                   Borrower Platform (BAP)->>Lender Platform (BPP): select
                   Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
@@ -5197,22 +5728,26 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_25
+          value: *ref_27
       - summary: >-
-          The lender sends the offer and, in the same message, the link to its
-          own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-          COMPLETED and LOAN_OFFER is IN_PROGRESS.
+          The lender confirms the accepted offer with the quote and, in the same
+          message, sends the link to its own loan journey (SINGLE_REDIRECTION).
+          LOAN_OFFER is COMPLETED.
         api: on_select
         details:
           - description: >-
-              The lender sends the offer and, in the same message, the link to
-              its own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-              COMPLETED and LOAN_OFFER is IN_PROGRESS.
+              The lender confirms the accepted offer with the quote and, in the
+              same message, sends the link to its own loan journey
+              (SINGLE_REDIRECTION). LOAN_OFFER is COMPLETED.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Single Redirection
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
@@ -5235,20 +5770,25 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_26
+          value: *ref_28
       - summary: >-
-          The lender sends an unsolicited on_status after the borrower accepts
-          the offer and completes KYC on the lender's journey.
+          The lender sends an unsolicited on_status after the borrower completes
+          KYC on the lender's journey. SINGLE_REDIRECTION is IN_PROGRESS.
         api: on_status
         details:
           - description: >-
               The lender sends an unsolicited on_status after the borrower
-              accepts the offer and completes KYC on the lender's journey.
+              completes KYC on the lender's journey. SINGLE_REDIRECTION is
+              IN_PROGRESS.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Single Redirection
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -5271,7 +5811,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_27
+          value: &ref_29
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -5568,6 +6108,10 @@ x-flows:
                 title Personal Loan Single Redirection
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -5590,7 +6134,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_28
+          value: &ref_30
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -5885,6 +6429,10 @@ x-flows:
                 title Personal Loan Single Redirection
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -5907,7 +6455,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_29
+          value: &ref_31
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -6193,17 +6741,23 @@ x-flows:
                   ttl: P15D
       - summary: >-
           The lender sends an unsolicited on_status after the loan agreement is
-          signed. The loan is SANCTIONED.
+          signed. The whole journey is done, so SINGLE_REDIRECTION is COMPLETED.
+          The loan is SANCTIONED.
         api: on_status
         details:
           - description: >-
               The lender sends an unsolicited on_status after the loan agreement
-              is signed. The loan is SANCTIONED.
+              is signed. The whole journey is done, so SINGLE_REDIRECTION is
+              COMPLETED. The loan is SANCTIONED.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Single Redirection
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -6226,7 +6780,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_41
+          value: &ref_47
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -6523,6 +7077,10 @@ x-flows:
                 title Personal Loan Single Redirection
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -6545,7 +7103,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_32
+          value: &ref_40
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -6587,6 +7145,10 @@ x-flows:
                 title Personal Loan Single Redirection
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -6609,7 +7171,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_36
+          value: &ref_45
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -6908,6 +7470,10 @@ x-flows:
                 title Personal Loan Single Redirection
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -6930,7 +7496,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_30
+          value: &ref_32
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -7591,12 +8157,17 @@ x-flows:
           The same as single redirection, with an offline step in the lender's
           journey. The fulfillment type is SEMI_ONLINE and the JOURNEY_OFFLINE
           step replaces SINGLE_REDIRECTION. While the offline step is open, the
-          form status is OFFLINE_PENDING.
+          form status is OFFLINE_PENDING. JOURNEY_OFFLINE stays IN_PROGRESS
+          until the whole journey is done.
         mermaid: |-
           sequenceDiagram
             title Personal Loan Offline Journey
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -7611,23 +8182,492 @@ x-flows:
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
-          The borrower app sends the personal details for the offline journey
-          item. This select asks the lender for an offer.
-        api: select
+          The borrower app submits the personal details form for the offline
+          journey item. In 2.3.0 a form sent in on_search is submitted in
+          search.
+        api: search
         details:
           - description: >-
-              The borrower app sends the personal details for the offline
-              journey item. This select asks the lender for an offer.
+              The borrower app submits the personal details form for the offline
+              journey item. In 2.3.0 a form sent in on_search is submitted in
+              search.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Offline Journey
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                rect rgb(191, 223, 255)
+                  Borrower Platform (BAP)->>Lender Platform (BPP): search
+                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: &ref_33
+            context:
+              domain: ONDC:FIS12:PL
+              location:
+                country:
+                  code: IND
+                city:
+                  code: '*'
+              action: search
+              version: 2.3.0
+              bap_id: bap.example.com
+              bap_uri: https://bap.example.com
+              bpp_id: bpp.example.com
+              bpp_uri: https://bpp.example.com
+              transaction_id: 7f3c9a12-5b8e-4d21-9c6f-1a2b3c4d5e6f
+              message_id: 2d4b6f81-9a3c-4e5d-8b7f-6c1e0a2d4f68
+              timestamp: '2026-06-05T11:00:05.000Z'
+              ttl: PT10M
+            message:
+              intent:
+                provider:
+                  id: PROVIDER_ID
+                  items:
+                    - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
+                      xinput:
+                        head:
+                          descriptor:
+                            name: Personal Information
+                            code: PERSONAL_INFORMATION
+                        form:
+                          id: F01
+                          data:
+                            pan: RKUIS4815T
+                            panName: John Doe
+                            dob: 17/11/1991
+                            gender: Male
+                            contactNumber: '9999999999'
+                            personalEmail: john.doe@example.com
+                            officialEmail: john.doe@acme.example.com
+                            employmentType: Salaried
+                            income: '85000'
+                            companyName: Acme Technologies
+                            udyamNumber: UDYAM-KR-03-0012345
+                            addressL1: 12 MG Road
+                            addressL2: Ashok Nagar
+                            city: Bengaluru
+                            state: Karnataka
+                            pincode: '560001'
+                            endUse: Travel
+                            bureauConsent: true
+                payment:
+                  collected_by: BPP
+                tags:
+                  - display: false
+                    descriptor:
+                      name: BAP Terms of Engagement
+                      code: BAP_TERMS
+                    list:
+                      - descriptor:
+                          code: STATIC_TERMS
+                        value: >-
+                          https://bap.credit.becknprotocol.io/personal-loan/loans/personal-loan
+                      - descriptor:
+                          code: OFFLINE_CONTRACT
+                        value: 'true'
+      - summary: >-
+          The lender sends the offer for the offline journey.
+          PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+        api: on_search
+        details:
+          - description: >-
+              The lender sends the offer for the offline journey.
+              PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offline Journey
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                rect rgb(191, 223, 255)
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: &ref_34
+            context:
+              domain: ONDC:FIS12:PL
+              location:
+                country:
+                  code: IND
+                city:
+                  code: '*'
+              action: on_search
+              version: 2.3.0
+              bap_id: bap.example.com
+              bap_uri: https://bap.example.com
+              bpp_id: bpp.example.com
+              bpp_uri: https://bpp.example.com
+              transaction_id: 7f3c9a12-5b8e-4d21-9c6f-1a2b3c4d5e6f
+              message_id: 2d4b6f81-9a3c-4e5d-8b7f-6c1e0a2d4f68
+              timestamp: '2026-06-05T11:00:20.000Z'
+              ttl: PT30M
+            message:
+              catalog:
+                descriptor:
+                  name: ICICI Bank
+                providers:
+                  - id: PROVIDER_ID
+                    descriptor:
+                      images:
+                        - url: >-
+                            https://www.icicibank.com/content/dam/icicibank/india/assets/images/header/logo.png
+                          size_type: sm
+                      name: ICICI Bank
+                      short_desc: ICICI Bank Ltd
+                      long_desc: ICICI Bank Ltd, India.
+                    tags:
+                      - descriptor:
+                          code: CONTACT_INFO
+                          name: Contact Info
+                        list:
+                          - descriptor:
+                              code: GRO_NAME
+                              name: Gro name
+                            value: ICICI
+                          - descriptor:
+                              code: GRO_EMAIL
+                              name: Gro email
+                            value: lifeline@iciciprulife.com
+                          - descriptor:
+                              code: GRO_CONTACT_NUMBER
+                              name: Gro contact number
+                            value: 1860 266 7766
+                          - descriptor:
+                              code: GRO_DESIGNATION
+                              name: Gro Designation
+                            value: Nodal Grievance Redressal Officer
+                          - descriptor:
+                              code: GRO_ADDRESS
+                              name: Gro Address
+                            value: >-
+                              One Indiabulls centre, Tower 1, 18th Floor Jupiter
+                              mill compound 841, Senapati Bapat Marg,
+                              Elphinstone Road, Mumbai 400013
+                          - descriptor:
+                              code: CUSTOMER_SUPPORT_LINK
+                              name: Customer support link
+                            value: >-
+                              https://buy.iciciprulife.com/buy/GrievanceRedStep.htm?execution=e1s1
+                          - descriptor:
+                              code: CUSTOMER_SUPPORT_CONTACT_NUMBER
+                              name: Customer support contact number
+                            value: 1800 INR 1080
+                          - descriptor:
+                              code: CUSTOMER_SUPPORT_EMAIL
+                              name: Customer support email
+                            value: customer.care@icicibank.com
+                      - descriptor:
+                          code: LSP_INFO
+                          name: Lsp Info
+                        list:
+                          - descriptor:
+                              code: LSP_NAME
+                              name: Lsp name
+                            value: ICICI_LSP
+                          - descriptor:
+                              code: LSP_EMAIL
+                              name: Lsp email
+                            value: lsp@iciciprulife.com
+                          - descriptor:
+                              code: LSP_CONTACT_NUMBER
+                              name: Lsp contact number
+                            value: 1860 266 7766
+                          - descriptor:
+                              code: LSP_ADDRESS
+                              name: Lsp Address
+                            value: >-
+                              One Indiabulls centre, Tower 1, 18th Floor Jupiter
+                              mill compound 841, Senapati Bapat Marg,
+                              Elphinstone Road, Mumbai 400013
+                    items:
+                      - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
+                        descriptor:
+                          code: LOAN
+                          name: Personal Loan - Offline Journey
+                        category_ids:
+                          - '101111'
+                          - '101117'
+                          - '101211'
+                        fulfillment_ids:
+                          - F2
+                        matched: true
+                        recommended: true
+                      - id: CHILD_ITEM_ID_PERSONAL_LOAN_OFFLINE_1
+                        parent_item_id: ITEM_ID_PERSONAL_LOAN_OFFLINE
+                        descriptor:
+                          code: LOAN
+                          name: Personal Loan - Offline Journey
+                        category_ids:
+                          - '101111'
+                          - '101117'
+                          - '101211'
+                        fulfillment_ids:
+                          - F2
+                        price:
+                          currency: INR
+                          value: '217489.09'
+                        tags:
+                          - descriptor:
+                              code: LOAN_INFO
+                              name: Information
+                            list:
+                              - descriptor:
+                                  code: INTEREST_RATE
+                                  name: Interest Rate
+                                  short_desc: Loans starting from 14% (p.a)
+                                value: 14 %
+                              - descriptor:
+                                  code: TERM
+                                  name: Loan Term
+                                  short_desc: Loan duration 12 months
+                                value: P12M
+                              - descriptor:
+                                  code: INTEREST_RATE_TYPE
+                                  name: Interest rate type
+                                  short_desc: Fixed Interest type
+                                value: FIXED
+                              - descriptor:
+                                  code: APPLICATION_FEE
+                                  name: Application Fees
+                                  short_desc: Application Fees
+                                value: 0 INR
+                              - descriptor:
+                                  code: FORECLOSURE_FEE
+                                  name: Foreclosure Penalty
+                                  short_desc: Loan Foreclosure Penalty
+                                value: 2 %
+                              - descriptor:
+                                  code: INTEREST_RATE_CONVERSION_CHARGE
+                                  name: Interest rate conversion charges
+                                  short_desc: Interest rate conversion charges
+                                value: 0 INR
+                              - descriptor:
+                                  code: DELAY_PENALTY_FEE
+                                  name: Delayed payments penalty
+                                  short_desc: Delayed payments penalty
+                                value: 2 %
+                              - descriptor:
+                                  code: OTHER_PENALTY_FEE
+                                  name: Other Penal Charges
+                                  short_desc: Other Penal Charges
+                                value: 0 %
+                              - descriptor:
+                                  code: ANNUAL_PERCENTAGE_RATE
+                                  name: Annual Percentage Rate
+                                  short_desc: >-
+                                    Effective annualized interest rate in
+                                    percentage computed on net disbursed amount
+                                    using IRR approach and reducing balance
+                                    method
+                                value: 15.92 %
+                              - descriptor:
+                                  code: REPAYMENT_FREQUENCY
+                                  name: Repayment Frequency
+                                  short_desc: Repayment Frequency by borrower
+                                value: P1M
+                              - descriptor:
+                                  code: NUMBER_OF_INSTALLMENTS_OF_REPAYMENT
+                                  name: Number of installments of repayment
+                                  short_desc: >-
+                                    Number of installments borrower has to make
+                                    to payback the loan
+                                value: '12'
+                              - descriptor:
+                                  code: TNC_LINK
+                                  name: Terms & Conditions
+                                  short_desc: Terms and Conditions
+                                value: https://bpp.example.com/personal-loan/tnc.html
+                              - descriptor:
+                                  code: COOL_OFF_PERIOD
+                                  name: Cool off period
+                                  short_desc: >-
+                                    Cooling off/look-up period during which
+                                    borrower shall not be charged any penalty
+                                value: P3D
+                              - descriptor:
+                                  code: INSTALLMENT_AMOUNT
+                                  name: Installment amount
+                                  short_desc: Each installment amount of repayment
+                                value: 17957.42 INR
+                              - descriptor:
+                                  code: KFS_LINK
+                                  name: Key Facts Statement Link
+                                  short_desc: >-
+                                    Link to the Key Fact Statement (KFS) of the
+                                    loan, returned as text/html
+                                value: https://bpp.example.com/personal-loan/kfs.html
+                          - descriptor:
+                              code: LOAN_OFFER
+                              name: Loan Offer
+                            list:
+                              - descriptor:
+                                  code: PRINCIPAL_AMOUNT
+                                  name: Principal Amount
+                                  short_desc: Loan principal
+                                value: 200000.00 INR
+                              - descriptor:
+                                  code: INTEREST_AMOUNT
+                                  name: Interest Amount
+                                  short_desc: Total interest on the loan
+                                value: 15489.09 INR
+                              - descriptor:
+                                  code: PROCESSING_FEE
+                                  name: Processing fee
+                                  short_desc: Processing fee
+                                value: 2000.00 INR
+                              - descriptor:
+                                  code: OTHER_UPFRONT_CHARGES
+                                  name: Other upfront charges
+                                  short_desc: Other upfront charges
+                                value: 0.00 INR
+                              - descriptor:
+                                  code: INSURANCE_CHARGES
+                                  name: Insurance Charges
+                                  short_desc: Insurance charges
+                                value: 0.00 INR
+                              - descriptor:
+                                  code: NET_DISBURSED_AMOUNT
+                                  name: Net disbursed amount
+                                  short_desc: Amount paid to the borrower
+                                value: 198000.00 INR
+                              - descriptor:
+                                  code: OTHER_CHARGES
+                                  name: Other charges
+                                  short_desc: Other charges
+                                value: 0.00 INR
+                              - descriptor:
+                                  code: OFFER_VALIDITY
+                                  name: Offer validity
+                                  short_desc: How long the offer is valid
+                                value: P15D
+                    fulfillments:
+                      - id: F2
+                        type: SEMI_ONLINE
+                        stops:
+                          - id: '1'
+                            type: PERSONAL_INFORMATION
+                            instructions:
+                              code: COMPLETED
+                          - id: '2'
+                            parent_stop_id: '1'
+                            type: LOAN_OFFER
+                            instructions:
+                              code: IN_PROGRESS
+                          - id: '3'
+                            parent_stop_id: '2'
+                            type: JOURNEY_OFFLINE
+                            instructions:
+                              code: PENDING
+                          - id: '4'
+                            parent_stop_id: '3'
+                            type: KYC
+                            instructions:
+                              name: OFFLINE
+                              code: PENDING
+                          - id: '5'
+                            parent_stop_id: '4'
+                            type: BANK_ACCOUNT_VERIFICATION
+                            instructions:
+                              name: PENNY DROP
+                              code: PENDING
+                          - id: '6'
+                            parent_stop_id: '5'
+                            type: REPAYMENT
+                            instructions:
+                              name: E-MANDATE
+                              code: PENDING
+                          - id: '7'
+                            parent_stop_id: '6'
+                            type: LOAN_AGREEMENT
+                            instructions:
+                              name: AADHAR ESIGN
+                              code: PENDING
+                    payments:
+                      - type: POST_FULFILLMENT
+                        id: INSTALLMENT_ID_PERSONAL_LOAN
+                        status: NOT-PAID
+                        collected_by: BPP
+                        time:
+                          label: INSTALLMENT
+                      - type: ON_FULFILLMENT
+                        id: LOAN_DISBURSMENT_ID
+                        status: NOT-PAID
+                        collected_by: CONSUMER
+                        time:
+                          label: LOAN_DISBURSMENT
+      - summary: >-
+          The borrower accepts the offer. The select names the offer (child
+          item).
+        api: select
+        details:
+          - description: >-
+              The borrower accepts the offer. The select names the offer (child
+              item).
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offline Journey
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
                   Borrower Platform (BAP)->>Lender Platform (BPP): select
                   Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
@@ -7644,11 +8684,15 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_status
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_31
+          value: &ref_39
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -7663,56 +8707,37 @@ x-flows:
               bpp_id: bpp.example.com
               bpp_uri: https://bpp.example.com
               transaction_id: 7f3c9a12-5b8e-4d21-9c6f-1a2b3c4d5e6f
-              message_id: 2d4b6f81-7a3c-4e59-b0d2-8c1e5f7a9b36
-              timestamp: '2026-06-05T11:00:05.000Z'
+              message_id: 3e5c7a9b-1d2f-4a6e-8c0b-7d9f1b3e5a72
+              timestamp: '2026-06-05T11:01:00.000Z'
               ttl: PT10M
             message:
               order:
                 provider:
                   id: PROVIDER_ID
                 items:
-                  - id: ITEM_ID_PERSONAL_LOAN_OFFLINE
-                    xinput:
-                      head:
-                        descriptor:
-                          name: Personal Information
-                          code: PERSONAL_INFORMATION
-                      form:
-                        id: F01
-                        data:
-                          pan: RKUIS4815T
-                          panName: John Doe
-                          dob: 17/11/1991
-                          gender: Male
-                          contactNumber: '9999999999'
-                          personalEmail: john.doe@example.com
-                          officialEmail: john.doe@acme.example.com
-                          employmentType: Salaried
-                          income: '85000'
-                          companyName: Acme Technologies
-                          udyamNumber: UDYAM-KR-03-0012345
-                          addressL1: 12 MG Road
-                          addressL2: Ashok Nagar
-                          city: Bengaluru
-                          state: Karnataka
-                          pincode: '560001'
-                          endUse: Travel
-                          bureauConsent: true
+                  - id: CHILD_ITEM_ID_PERSONAL_LOAN_OFFLINE_1
+                    parent_item_id: ITEM_ID_PERSONAL_LOAN_OFFLINE
                 fulfillments:
                   - id: F2
       - summary: >-
-          The lender sends the offer and, in the same message, the link to its
-          offline journey (JOURNEY_OFFLINE).
+          The lender confirms the accepted offer with the quote and, in the same
+          message, sends the link to its offline journey (JOURNEY_OFFLINE).
+          LOAN_OFFER is COMPLETED.
         api: on_select
         details:
           - description: >-
-              The lender sends the offer and, in the same message, the link to
-              its offline journey (JOURNEY_OFFLINE).
+              The lender confirms the accepted offer with the quote and, in the
+              same message, sends the link to its offline journey
+              (JOURNEY_OFFLINE). LOAN_OFFER is COMPLETED.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Offline Journey
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
@@ -7729,11 +8754,15 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_status
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_35
+          value: &ref_44
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -7748,8 +8777,8 @@ x-flows:
               bpp_id: bpp.example.com
               bpp_uri: https://bpp.example.com
               transaction_id: 7f3c9a12-5b8e-4d21-9c6f-1a2b3c4d5e6f
-              message_id: 2d4b6f81-7a3c-4e59-b0d2-8c1e5f7a9b36
-              timestamp: '2026-06-05T11:00:20.000Z'
+              message_id: 3e5c7a9b-1d2f-4a6e-8c0b-7d9f1b3e5a72
+              timestamp: '2026-06-05T11:01:15.000Z'
               ttl: PT30M
             message:
               order:
@@ -7847,10 +8876,6 @@ x-flows:
                         descriptor:
                           name: Complete your loan journey offline
                           code: JOURNEY_OFFLINE
-                        index:
-                          min: 0
-                          cur: 0
-                          max: 0
                         headings:
                           - JOURNEY_OFFLINE
                       form:
@@ -7962,7 +8987,7 @@ x-flows:
                         parent_stop_id: '1'
                         type: LOAN_OFFER
                         instructions:
-                          code: IN_PROGRESS
+                          code: COMPLETED
                       - id: '3'
                         parent_stop_id: '2'
                         type: JOURNEY_OFFLINE
@@ -8040,6 +9065,10 @@ x-flows:
                 title Personal Loan Offline Journey
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -8056,11 +9085,15 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_status
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_42
+          value: &ref_48
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -8345,18 +9378,22 @@ x-flows:
                         value: '0.00'
                   ttl: P15D
       - summary: >-
-          The lender sends an unsolicited on_status once the offline step and
-          KYC are completed.
+          The lender sends an unsolicited on_status once KYC is completed.
+          JOURNEY_OFFLINE stays IN_PROGRESS until the whole journey is done.
         api: on_status
         details:
           - description: >-
-              The lender sends an unsolicited on_status once the offline step
-              and KYC are completed.
+              The lender sends an unsolicited on_status once KYC is completed.
+              JOURNEY_OFFLINE stays IN_PROGRESS until the whole journey is done.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Offline Journey
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -8373,11 +9410,15 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_status
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_43
+          value: &ref_49
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -8601,7 +9642,7 @@ x-flows:
                         parent_stop_id: '2'
                         type: JOURNEY_OFFLINE
                         instructions:
-                          code: COMPLETED
+                          code: IN_PROGRESS
                       - id: '4'
                         parent_stop_id: '3'
                         type: KYC
@@ -8674,6 +9715,10 @@ x-flows:
                 title Personal Loan Offline Journey
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -8690,11 +9735,15 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_status
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_44
+          value: &ref_50
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -8918,7 +9967,7 @@ x-flows:
                         parent_stop_id: '2'
                         type: JOURNEY_OFFLINE
                         instructions:
-                          code: COMPLETED
+                          code: IN_PROGRESS
                       - id: '4'
                         parent_stop_id: '3'
                         type: KYC
@@ -8989,6 +10038,10 @@ x-flows:
                 title Personal Loan Offline Journey
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -9005,11 +10058,15 @@ x-flows:
                 end
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_status
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_45
+          value: &ref_51
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -9233,7 +10290,7 @@ x-flows:
                         parent_stop_id: '2'
                         type: JOURNEY_OFFLINE
                         instructions:
-                          code: COMPLETED
+                          code: IN_PROGRESS
                       - id: '4'
                         parent_stop_id: '3'
                         type: KYC
@@ -9295,17 +10352,23 @@ x-flows:
                   ttl: P15D
       - summary: >-
           The lender sends an unsolicited on_status after the loan agreement is
-          signed. The loan is SANCTIONED.
+          signed. The whole journey is done, so JOURNEY_OFFLINE is COMPLETED.
+          The loan is SANCTIONED.
         api: on_status
         details:
           - description: >-
               The lender sends an unsolicited on_status after the loan agreement
-              is signed. The loan is SANCTIONED.
+              is signed. The whole journey is done, so JOURNEY_OFFLINE is
+              COMPLETED. The loan is SANCTIONED.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Offline Journey
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -9322,11 +10385,15 @@ x-flows:
                   Lender Platform (BPP)->>Borrower Platform (BAP): on_status
                   Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 end
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_46
+          value: &ref_52
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -9611,18 +10678,24 @@ x-flows:
                         value: '0.00'
                   ttl: P15D
       - summary: >-
-          The lender sends an unsolicited on_confirm once the loan is disbursed
-          (DISBURSED).
-        api: on_confirm
+          Optional. The borrower app shares the submission id of the offline
+          journey form. In 2.3.0 a form sent in on_select is submitted in
+          select.
+        api: select
         details:
           - description: >-
-              The lender sends an unsolicited on_confirm once the loan is
-              disbursed (DISBURSED).
+              Optional. The borrower app shares the submission id of the offline
+              journey form. In 2.3.0 a form sent in on_select is submitted in
+              select.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Offline Journey
                 participant Borrower Platform (BAP)
                 participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 Borrower Platform (BAP)->>Lender Platform (BPP): select
                 Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -9638,12 +10711,411 @@ x-flows:
                 Lender Platform (BPP)->>Borrower Platform (BAP): on_status
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
+                  Borrower Platform (BAP)->>Lender Platform (BPP): select
+                  Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                end
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: &ref_41
+            context:
+              domain: ONDC:FIS12:PL
+              location:
+                country:
+                  code: IND
+                city:
+                  code: '*'
+              action: select
+              version: 2.3.0
+              bap_id: bap.example.com
+              bap_uri: https://bap.example.com
+              bpp_id: bpp.example.com
+              bpp_uri: https://bpp.example.com
+              transaction_id: 7f3c9a12-5b8e-4d21-9c6f-1a2b3c4d5e6f
+              message_id: 5c7e9b1d-3f4a-4c8e-9d1f-2b4d6f8a0c39
+              timestamp: '2026-06-06T10:31:00.000Z'
+              ttl: PT10M
+            message:
+              order:
+                provider:
+                  id: PROVIDER_ID
+                items:
+                  - id: CHILD_ITEM_ID_PERSONAL_LOAN_OFFLINE_1
+                    parent_item_id: ITEM_ID_PERSONAL_LOAN_OFFLINE
+                    xinput:
+                      form:
+                        id: F03
+                      form_response:
+                        status: SUCCESS
+                        submission_id: 3e8a1f5c-9d24-4b6e-8a17-c5f0e2d9b371
+                fulfillments:
+                  - id: F2
+      - summary: The lender returns the order with the latest step statuses.
+        api: on_select
+        details:
+          - description: The lender returns the order with the latest step statuses.
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offline Journey
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                rect rgb(191, 223, 255)
+                  Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                  Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                end
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        reference: if any
+        example:
+          value: &ref_46
+            context:
+              domain: ONDC:FIS12:PL
+              location:
+                country:
+                  code: IND
+                city:
+                  code: '*'
+              action: on_select
+              version: 2.3.0
+              bap_id: bap.example.com
+              bap_uri: https://bap.example.com
+              bpp_id: bpp.example.com
+              bpp_uri: https://bpp.example.com
+              transaction_id: 7f3c9a12-5b8e-4d21-9c6f-1a2b3c4d5e6f
+              message_id: 5c7e9b1d-3f4a-4c8e-9d1f-2b4d6f8a0c39
+              timestamp: '2026-06-06T10:31:05.000Z'
+              ttl: PT30M
+            message:
+              order:
+                provider:
+                  id: PROVIDER_ID
+                  descriptor:
+                    images:
+                      - url: >-
+                          https://www.icicibank.com/content/dam/icicibank/india/assets/images/header/logo.png
+                        size_type: sm
+                    name: ICICI Bank
+                    short_desc: ICICI Bank Ltd
+                    long_desc: ICICI Bank Ltd, India.
+                  tags:
+                    - descriptor:
+                        code: CONTACT_INFO
+                        name: Contact Info
+                      list:
+                        - descriptor:
+                            code: GRO_NAME
+                            name: Gro name
+                          value: ICICI
+                        - descriptor:
+                            code: GRO_EMAIL
+                            name: Gro email
+                          value: lifeline@iciciprulife.com
+                        - descriptor:
+                            code: GRO_CONTACT_NUMBER
+                            name: Gro contact number
+                          value: 1860 266 7766
+                        - descriptor:
+                            code: GRO_DESIGNATION
+                            name: Gro Designation
+                          value: Nodal Grievance Redressal Officer
+                        - descriptor:
+                            code: GRO_ADDRESS
+                            name: Gro Address
+                          value: >-
+                            One Indiabulls centre, Tower 1, 18th Floor Jupiter
+                            mill compound 841, Senapati Bapat Marg, Elphinstone
+                            Road, Mumbai 400013
+                        - descriptor:
+                            code: CUSTOMER_SUPPORT_LINK
+                            name: Customer support link
+                          value: >-
+                            https://buy.iciciprulife.com/buy/GrievanceRedStep.htm?execution=e1s1
+                        - descriptor:
+                            code: CUSTOMER_SUPPORT_CONTACT_NUMBER
+                            name: Customer support contact number
+                          value: 1800 INR 1080
+                        - descriptor:
+                            code: CUSTOMER_SUPPORT_EMAIL
+                            name: Customer support email
+                          value: customer.care@icicibank.com
+                    - descriptor:
+                        code: LSP_INFO
+                        name: Lsp Info
+                      list:
+                        - descriptor:
+                            code: LSP_NAME
+                            name: Lsp name
+                          value: ICICI_LSP
+                        - descriptor:
+                            code: LSP_EMAIL
+                            name: Lsp email
+                          value: lsp@iciciprulife.com
+                        - descriptor:
+                            code: LSP_CONTACT_NUMBER
+                            name: Lsp contact number
+                          value: 1860 266 7766
+                        - descriptor:
+                            code: LSP_ADDRESS
+                            name: Lsp Address
+                          value: >-
+                            One Indiabulls centre, Tower 1, 18th Floor Jupiter
+                            mill compound 841, Senapati Bapat Marg, Elphinstone
+                            Road, Mumbai 400013
+                items:
+                  - id: CHILD_ITEM_ID_PERSONAL_LOAN_OFFLINE_1
+                    parent_item_id: ITEM_ID_PERSONAL_LOAN_OFFLINE
+                    descriptor:
+                      code: LOAN
+                      name: Personal Loan - Offline Journey
+                    category_ids:
+                      - '101111'
+                      - '101117'
+                      - '101211'
+                    fulfillment_ids:
+                      - F2
+                    price:
+                      currency: INR
+                      value: '217489.09'
+                    xinput:
+                      form:
+                        id: F03
+                      form_response:
+                        status: SUCCESS
+                        submission_id: 3e8a1f5c-9d24-4b6e-8a17-c5f0e2d9b371
+                    tags:
+                      - descriptor:
+                          code: LOAN_INFO
+                          name: Information
+                        list:
+                          - descriptor:
+                              code: INTEREST_RATE
+                              name: Interest Rate
+                              short_desc: Loans starting from 14% (p.a)
+                            value: 14 %
+                          - descriptor:
+                              code: TERM
+                              name: Loan Term
+                              short_desc: Loan duration 12 months
+                            value: P12M
+                          - descriptor:
+                              code: INTEREST_RATE_TYPE
+                              name: Interest rate type
+                              short_desc: Fixed Interest type
+                            value: FIXED
+                          - descriptor:
+                              code: APPLICATION_FEE
+                              name: Application Fees
+                              short_desc: Application Fees
+                            value: 0 INR
+                          - descriptor:
+                              code: FORECLOSURE_FEE
+                              name: Foreclosure Penalty
+                              short_desc: Loan Foreclosure Penalty
+                            value: 2 %
+                          - descriptor:
+                              code: INTEREST_RATE_CONVERSION_CHARGE
+                              name: Interest rate conversion charges
+                              short_desc: Interest rate conversion charges
+                            value: 0 INR
+                          - descriptor:
+                              code: DELAY_PENALTY_FEE
+                              name: Delayed payments penalty
+                              short_desc: Delayed payments penalty
+                            value: 2 %
+                          - descriptor:
+                              code: OTHER_PENALTY_FEE
+                              name: Other Penal Charges
+                              short_desc: Other Penal Charges
+                            value: 0 %
+                          - descriptor:
+                              code: ANNUAL_PERCENTAGE_RATE
+                              name: Annual Percentage Rate
+                              short_desc: >-
+                                Effective annualized interest rate in percentage
+                                computed on net disbursed amount using IRR
+                                approach and reducing balance method
+                            value: 15.92 %
+                          - descriptor:
+                              code: REPAYMENT_FREQUENCY
+                              name: Repayment Frequency
+                              short_desc: Repayment Frequency by borrower
+                            value: P1M
+                          - descriptor:
+                              code: NUMBER_OF_INSTALLMENTS_OF_REPAYMENT
+                              name: Number of installments of repayment
+                              short_desc: >-
+                                Number of installments borrower has to make to
+                                payback the loan
+                            value: '12'
+                          - descriptor:
+                              code: TNC_LINK
+                              name: Terms & Conditions
+                              short_desc: Terms and Conditions
+                            value: https://bpp.example.com/personal-loan/tnc.html
+                          - descriptor:
+                              code: COOL_OFF_PERIOD
+                              name: Cool off period
+                              short_desc: >-
+                                Cooling off/look-up period during which borrower
+                                shall not be charged any penalty
+                            value: P3D
+                          - descriptor:
+                              code: INSTALLMENT_AMOUNT
+                              name: Installment amount
+                              short_desc: Each installment amount of repayment
+                            value: 17957.42 INR
+                          - descriptor:
+                              code: KFS_LINK
+                              name: Key Facts Statement Link
+                              short_desc: >-
+                                Link to the Key Fact Statement (KFS) of the
+                                loan, returned as text/html
+                            value: https://bpp.example.com/personal-loan/kfs.html
+                fulfillments:
+                  - id: F2
+                    type: SEMI_ONLINE
+                    state:
+                      descriptor:
+                        code: SANCTIONED
+                    stops:
+                      - id: '1'
+                        type: PERSONAL_INFORMATION
+                        instructions:
+                          code: COMPLETED
+                      - id: '2'
+                        parent_stop_id: '1'
+                        type: LOAN_OFFER
+                        instructions:
+                          code: COMPLETED
+                      - id: '3'
+                        parent_stop_id: '2'
+                        type: JOURNEY_OFFLINE
+                        instructions:
+                          code: COMPLETED
+                      - id: '4'
+                        parent_stop_id: '3'
+                        type: KYC
+                        instructions:
+                          name: OFFLINE
+                          code: COMPLETED
+                      - id: '5'
+                        parent_stop_id: '4'
+                        type: BANK_ACCOUNT_VERIFICATION
+                        instructions:
+                          name: PENNY DROP
+                          code: COMPLETED
+                      - id: '6'
+                        parent_stop_id: '5'
+                        type: REPAYMENT
+                        instructions:
+                          name: E-MANDATE
+                          code: COMPLETED
+                      - id: '7'
+                        parent_stop_id: '6'
+                        type: LOAN_AGREEMENT
+                        instructions:
+                          name: AADHAR ESIGN
+                          code: COMPLETED
+                quote:
+                  id: LOAN_LEAD_ID_OR_SIMILAR
+                  price:
+                    currency: INR
+                    value: '217489.09'
+                  breakup:
+                    - title: PRINCIPAL_AMOUNT
+                      price:
+                        currency: INR
+                        value: '200000.00'
+                    - title: INTEREST_AMOUNT
+                      price:
+                        currency: INR
+                        value: '15489.09'
+                    - title: PROCESSING_FEE
+                      price:
+                        currency: INR
+                        value: '2000.00'
+                    - title: OTHER_UPFRONT_CHARGES
+                      price:
+                        currency: INR
+                        value: '0.00'
+                    - title: INSURANCE_CHARGES
+                      price:
+                        currency: INR
+                        value: '0.00'
+                    - title: NET_DISBURSED_AMOUNT
+                      price:
+                        currency: INR
+                        value: '198000.00'
+                    - title: OTHER_CHARGES
+                      price:
+                        currency: INR
+                        value: '0.00'
+                  ttl: P15D
+      - summary: >-
+          The lender sends an unsolicited on_confirm once the loan is disbursed
+          (DISBURSED).
+        api: on_confirm
+        details:
+          - description: >-
+              The lender sends an unsolicited on_confirm once the loan is
+              disbursed (DISBURSED).
+            mermaid: |-
+              sequenceDiagram
+                title Personal Loan Offline Journey
+                participant Borrower Platform (BAP)
+                participant Lender Platform (BPP)
+                Borrower Platform (BAP)->>Lender Platform (BPP): search
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                rect rgb(191, 223, 255)
                   Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
                   Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
-          value: &ref_53
+          value: &ref_59
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -10318,13 +11790,13 @@ x-flows:
     references: if any
     steps:
       - summary: >-
-          The borrower app sends the personal details. This select asks the
-          lender for an offer.
+          The borrower accepts the offer. The select names the offer (child
+          item).
         api: select
         details:
           - description: >-
-              The borrower app sends the personal details. This select asks the
-              lender for an offer.
+              The borrower accepts the offer. The select names the offer (child
+              item).
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Rejection During the Journey
@@ -10340,17 +11812,17 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_25
+          value: *ref_27
       - summary: >-
-          The lender sends the offer and, in the same message, the link to its
-          own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-          COMPLETED and LOAN_OFFER is IN_PROGRESS.
+          The lender confirms the accepted offer with the quote and, in the same
+          message, sends the link to its own loan journey (SINGLE_REDIRECTION).
+          LOAN_OFFER is COMPLETED.
         api: on_select
         details:
           - description: >-
-              The lender sends the offer and, in the same message, the link to
-              its own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-              COMPLETED and LOAN_OFFER is IN_PROGRESS.
+              The lender confirms the accepted offer with the quote and, in the
+              same message, sends the link to its own loan journey
+              (SINGLE_REDIRECTION). LOAN_OFFER is COMPLETED.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Rejection During the Journey
@@ -10366,7 +11838,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_26
+          value: *ref_28
       - summary: >-
           The lender sends an unsolicited on_status: KYC is FAILED, the
           fulfillment state is REJECTED and the error carries the code 80204.
@@ -10391,7 +11863,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_47
+          value: &ref_53
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -10702,13 +12174,13 @@ x-flows:
     references: if any
     steps:
       - summary: >-
-          The borrower app sends the personal details. This select asks the
-          lender for an offer.
+          The borrower accepts the offer. The select names the offer (child
+          item).
         api: select
         details:
           - description: >-
-              The borrower app sends the personal details. This select asks the
-              lender for an offer.
+              The borrower accepts the offer. The select names the offer (child
+              item).
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Rejection During the Journey
@@ -10726,17 +12198,17 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_25
+          value: *ref_27
       - summary: >-
-          The lender sends the offer and, in the same message, the link to its
-          own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-          COMPLETED and LOAN_OFFER is IN_PROGRESS.
+          The lender confirms the accepted offer with the quote and, in the same
+          message, sends the link to its own loan journey (SINGLE_REDIRECTION).
+          LOAN_OFFER is COMPLETED.
         api: on_select
         details:
           - description: >-
-              The lender sends the offer and, in the same message, the link to
-              its own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-              COMPLETED and LOAN_OFFER is IN_PROGRESS.
+              The lender confirms the accepted offer with the quote and, in the
+              same message, sends the link to its own loan journey
+              (SINGLE_REDIRECTION). LOAN_OFFER is COMPLETED.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Rejection During the Journey
@@ -10754,7 +12226,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_26
+          value: *ref_28
       - summary: >-
           The lender sends an unsolicited on_status after the borrower accepts
           the offer and completes KYC on the lender's journey.
@@ -10780,7 +12252,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_29
       - summary: >-
           The lender sends an unsolicited on_status: BANK_ACCOUNT_VERIFICATION
           is FAILED, the fulfillment state is REJECTED and the error carries the
@@ -10808,7 +12280,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_48
+          value: &ref_54
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -11121,13 +12593,13 @@ x-flows:
     references: if any
     steps:
       - summary: >-
-          The borrower app sends the personal details. This select asks the
-          lender for an offer.
+          The borrower accepts the offer. The select names the offer (child
+          item).
         api: select
         details:
           - description: >-
-              The borrower app sends the personal details. This select asks the
-              lender for an offer.
+              The borrower accepts the offer. The select names the offer (child
+              item).
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Rejection During the Journey
@@ -11147,17 +12619,17 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_25
+          value: *ref_27
       - summary: >-
-          The lender sends the offer and, in the same message, the link to its
-          own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-          COMPLETED and LOAN_OFFER is IN_PROGRESS.
+          The lender confirms the accepted offer with the quote and, in the same
+          message, sends the link to its own loan journey (SINGLE_REDIRECTION).
+          LOAN_OFFER is COMPLETED.
         api: on_select
         details:
           - description: >-
-              The lender sends the offer and, in the same message, the link to
-              its own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-              COMPLETED and LOAN_OFFER is IN_PROGRESS.
+              The lender confirms the accepted offer with the quote and, in the
+              same message, sends the link to its own loan journey
+              (SINGLE_REDIRECTION). LOAN_OFFER is COMPLETED.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Rejection During the Journey
@@ -11177,7 +12649,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_26
+          value: *ref_28
       - summary: >-
           The lender sends an unsolicited on_status after the borrower accepts
           the offer and completes KYC on the lender's journey.
@@ -11205,7 +12677,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_29
       - summary: >-
           The lender sends an unsolicited on_status after the bank account
           verification.
@@ -11233,7 +12705,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_28
+          value: *ref_30
       - summary: >-
           The lender sends an unsolicited on_status: REPAYMENT is FAILED, the
           fulfillment state is REJECTED and the error carries the code 80207.
@@ -11262,7 +12734,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_49
+          value: &ref_55
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -11575,13 +13047,13 @@ x-flows:
     references: if any
     steps:
       - summary: >-
-          The borrower app sends the personal details. This select asks the
-          lender for an offer.
+          The borrower accepts the offer. The select names the offer (child
+          item).
         api: select
         details:
           - description: >-
-              The borrower app sends the personal details. This select asks the
-              lender for an offer.
+              The borrower accepts the offer. The select names the offer (child
+              item).
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Rejection During the Journey
@@ -11603,17 +13075,17 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_25
+          value: *ref_27
       - summary: >-
-          The lender sends the offer and, in the same message, the link to its
-          own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-          COMPLETED and LOAN_OFFER is IN_PROGRESS.
+          The lender confirms the accepted offer with the quote and, in the same
+          message, sends the link to its own loan journey (SINGLE_REDIRECTION).
+          LOAN_OFFER is COMPLETED.
         api: on_select
         details:
           - description: >-
-              The lender sends the offer and, in the same message, the link to
-              its own loan journey (SINGLE_REDIRECTION). PERSONAL_INFORMATION is
-              COMPLETED and LOAN_OFFER is IN_PROGRESS.
+              The lender confirms the accepted offer with the quote and, in the
+              same message, sends the link to its own loan journey
+              (SINGLE_REDIRECTION). LOAN_OFFER is COMPLETED.
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Rejection During the Journey
@@ -11635,7 +13107,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_26
+          value: *ref_28
       - summary: >-
           The lender sends an unsolicited on_status after the borrower accepts
           the offer and completes KYC on the lender's journey.
@@ -11665,7 +13137,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_29
       - summary: >-
           The lender sends an unsolicited on_status after the bank account
           verification.
@@ -11695,7 +13167,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_28
+          value: *ref_30
       - summary: The lender sends an unsolicited on_status after the repayment setup.
         api: on_status
         details:
@@ -11723,7 +13195,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_29
+          value: *ref_31
       - summary: >-
           The lender sends an unsolicited on_status: LOAN_AGREEMENT is FAILED,
           the fulfillment state is REJECTED and the error carries the code
@@ -11755,7 +13227,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_50
+          value: &ref_56
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -12084,7 +13556,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_30
+          value: *ref_32
       - summary: >-
           The lender sends an unsolicited on_status when the first EMI is paid.
           Instalment 1 is PAID.
@@ -12108,7 +13580,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_51
+          value: &ref_57
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -12786,7 +14258,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_52
+          value: &ref_58
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -13489,7 +14961,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_30
+          value: *ref_32
       - summary: >-
           The borrower app asks the lender to foreclose the loan (payment label
           FORECLOSURE).
@@ -13515,7 +14987,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_54
+          value: &ref_60
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -13566,7 +15038,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_57
+          value: &ref_63
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -14295,7 +15767,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_58
+          value: &ref_64
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -15042,7 +16514,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_30
+          value: *ref_32
       - summary: >-
           The borrower app asks the lender to pay a part of the loan in advance
           (payment label PRE_PART_PAYMENT).
@@ -15068,7 +16540,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_55
+          value: &ref_61
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -15121,7 +16593,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_59
+          value: &ref_65
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -15848,7 +17320,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_60
+          value: &ref_66
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -16595,7 +18067,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_30
+          value: *ref_32
       - summary: >-
           The borrower app asks the lender to pay a missed EMI (payment label
           MISSED_EMI_PAYMENT).
@@ -16621,7 +18093,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_56
+          value: &ref_62
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -16674,7 +18146,7 @@ x-flows:
                 Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_61
+          value: &ref_67
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -17401,7 +18873,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_62
+          value: &ref_68
             context:
               domain: ONDC:FIS12:PL
               location:
@@ -18110,6 +19582,16 @@ x-examples:
           - summary: search-request-common.yaml
             description: The borrower app searches for personal loan lenders
             value: *ref_23
+          - summary: search_request_offer
+            description: >-
+              The borrower app submits the personal details form from the
+              catalog
+            value: *ref_25
+          - summary: search_request_offline
+            description: >-
+              The borrower app submits the personal details form for the offline
+              journey item
+            value: *ref_33
       on_search:
         examples:
           - summary: on_search_request_common
@@ -18117,135 +19599,149 @@ x-examples:
               The lender publishes its personal loan catalog with the personal
               details form
             value: *ref_24
+          - summary: on_search_request_offer
+            description: The lender sends the offer for the personal details
+            value: *ref_26
+          - summary: on_search_request_offline
+            description: The lender sends the offer for the offline journey
+            value: *ref_34
+          - summary: on_search_no_offer_cibil
+            description: No offer, CIBIL rejection
+            value: *ref_35
+          - summary: on_search_no_offer_pincode
+            description: No offer, pincode not serviceable
+            value: *ref_36
+          - summary: on_search_no_offer_limits
+            description: No offer, outside the lender's limits
+            value: *ref_37
+          - summary: on_search_no_offer_lender_policy
+            description: No offer, lender policy rejection
+            value: *ref_38
       select:
         examples:
           - summary: select_request_dedupe
             description: Dedupe check with the borrower PAN, date of birth and phone
             value: *ref_22
           - summary: select_request_offer
-            description: Offer request with the personal details
-            value: *ref_25
+            description: The borrower accepts the offer
+            value: *ref_27
           - summary: select_request_offline
             description: Offer request for the offline journey item
-            value: *ref_31
+            value: *ref_39
           - summary: select_request_sr_submission
             description: Optional. Submission id of the lender's journey form
-            value: *ref_32
+            value: *ref_40
+          - summary: select_request_offline_submission
+            description: Optional. Submission id of the offline journey form
+            value: *ref_41
       on_select:
         examples:
           - summary: on_select_request_dedupe_accepted
             description: Dedupe check accepted
-            value: *ref_33
+            value: *ref_42
           - summary: on_select_request_dedupe_rejected
             description: Dedupe check rejected with the reason code
-            value: *ref_34
+            value: *ref_43
           - summary: on_select_request_offer
             description: Offer with the single redirection link
-            value: *ref_26
+            value: *ref_28
           - summary: on_select_request_offline
             description: Offer with the offline journey link
-            value: *ref_35
+            value: *ref_44
           - summary: on_select_request_sr_submission
             description: Order with the latest step statuses
-            value: *ref_36
-          - summary: on_select_no_offer_cibil
-            description: No offer, CIBIL rejection
-            value: *ref_37
-          - summary: on_select_no_offer_pincode
-            description: No offer, pincode not serviceable
-            value: *ref_38
-          - summary: on_select_no_offer_limits
-            description: No offer, outside the lender's limits
-            value: *ref_39
-          - summary: on_select_no_offer_lender_policy
-            description: No offer, lender policy rejection
-            value: *ref_40
+            value: *ref_45
+          - summary: on_select_request_offline_submission
+            description: >-
+              Order with the latest step statuses after the offline journey form
+              submission
+            value: *ref_46
       on_status:
         examples:
           - summary: on_status_sr_kyc
             description: single redirection, kyc
-            value: *ref_27
+            value: *ref_29
           - summary: on_status_sr_bank_account
             description: single redirection, bank account
-            value: *ref_28
+            value: *ref_30
           - summary: on_status_sr_repayment
             description: single redirection, repayment
-            value: *ref_29
+            value: *ref_31
           - summary: on_status_sr_loan_agreement
             description: single redirection, loan agreement
-            value: *ref_41
+            value: *ref_47
           - summary: on_status_offline_pending
             description: offline journey, pending
-            value: *ref_42
+            value: *ref_48
           - summary: on_status_offline_kyc
             description: offline journey, kyc
-            value: *ref_43
+            value: *ref_49
           - summary: on_status_offline_bank_account
             description: offline journey, bank account
-            value: *ref_44
+            value: *ref_50
           - summary: on_status_offline_repayment
             description: offline journey, repayment
-            value: *ref_45
+            value: *ref_51
           - summary: on_status_offline_loan_agreement
             description: offline journey, loan agreement
-            value: *ref_46
+            value: *ref_52
           - summary: on_status_rejected_kyc
             description: rejected, kyc
-            value: *ref_47
+            value: *ref_53
           - summary: on_status_rejected_bank_account
             description: rejected, bank account
-            value: *ref_48
+            value: *ref_54
           - summary: on_status_rejected_repayment
             description: rejected, repayment
-            value: *ref_49
+            value: *ref_55
           - summary: on_status_rejected_esign
             description: rejected, esign
-            value: *ref_50
+            value: *ref_56
           - summary: on_status_emi_paid_1
             description: EMI 1 paid
-            value: *ref_51
+            value: *ref_57
           - summary: on_status_emi_paid_2
             description: EMI 2 paid
-            value: *ref_52
+            value: *ref_58
       on_confirm:
         examples:
           - summary: on_confirm_request_sr
             description: Loan disbursed, single redirection
-            value: *ref_30
+            value: *ref_32
           - summary: on_confirm_request_offline
             description: Loan disbursed, offline journey
-            value: *ref_53
+            value: *ref_59
       update:
         examples:
           - summary: update_request_foreclosure
             description: Foreclosure
-            value: *ref_54
+            value: *ref_60
           - summary: update_request_pre_part_payment
             description: Pre-part payment
-            value: *ref_55
+            value: *ref_61
           - summary: update_request_missed_emi_payment
             description: Missed EMI payment
-            value: *ref_56
+            value: *ref_62
       on_update:
         examples:
           - summary: on_update_request_foreclosure
             description: Foreclosure, quote and payment link
-            value: *ref_57
+            value: *ref_63
           - summary: on_update_request_foreclosure_paid
             description: Foreclosure, payment PAID
-            value: *ref_58
+            value: *ref_64
           - summary: on_update_request_pre_part_payment
             description: Pre-part payment, quote and payment link
-            value: *ref_59
+            value: *ref_65
           - summary: on_update_request_pre_part_payment_paid
             description: Pre-part payment, payment PAID
-            value: *ref_60
+            value: *ref_66
           - summary: on_update_request_missed_emi_payment
             description: Missed EMI payment, quote and payment link
-            value: *ref_61
+            value: *ref_67
           - summary: on_update_request_missed_emi_payment_paid
             description: Missed EMI payment, payment PAID
-            value: *ref_62
+            value: *ref_68
 x-errorcodes:
   code:
     - code: 80101
