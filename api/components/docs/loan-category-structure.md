@@ -287,5 +287,5 @@ Validates income and tax compliance.
 
 Each category ID must mean one thing on every FIS12 branch.
 
-- `PURCHASE_FINANCE` no longer uses `101212`. That ID is `AA_BANKING` on the base and Business Loan branches. It moves to a new ID, shown as the placeholder `PURCHASE_FINANCE_ID_TBD` until the registry owner confirms the value.
+- `101212` is `AA_BANKING` on the base and Business Loan branches. The purchase finance examples on this branch, which the live Purchase Finance implementation does not use, still use it for `PURCHASE_FINANCE`. Give `PURCHASE_FINANCE` its own ID, agreed with the registry owner, when those examples are next used.
 - `101124` is `SOLE_PROPRIETORSHIP` and `101125` is `PRIVATE_LTD` in 2.3.0. In FIS12 2.0.3 these IDs meant `BUREAU_LOAN` and `PRE_QUALIFIER`. Keep the 2.3.0 meaning and do not reuse them for those categories.
