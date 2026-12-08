@@ -45,27 +45,29 @@ Loan
 │       └── Non Document Based Drawdown
 │   
 │
-└── Additional Data
-    ├── Banking
-    │   ├── Statement Upload
-    │   └── AA Banking
-    │
-    ├── GST
-    │   ├── AA GST
-    │   ├── GSP
-    │   └── Return Upload
-    │
-    ├── Mutual Fund
-    │   ├── AA Loan
-    │   ├── MFC
-    │   └── RTA
-    │
-    ├── ITR
-    │   └── Upload
-    │
-    ├── Bureau Loan
-    ├── Derived Data
-    └── Additional Upload
+├── Additional Data
+│   ├── Banking
+│   │   ├── Statement Upload
+│   │   └── AA Banking
+│   │
+│   ├── GST
+│   │   ├── AA GST
+│   │   ├── GSP
+│   │   └── Return Upload
+│   │
+│   ├── Mutual Fund
+│   │   ├── AA Loan
+│   │   ├── MFC
+│   │   └── RTA
+│   │
+│   ├── ITR
+│   │   └── Upload
+│   │
+│   ├── Bureau Loan
+│   ├── Derived Data
+│   └── Additional Upload
+│
+└── Pre Qualifier (dedupe check)
 
 
 
@@ -80,7 +82,8 @@ Loan
 Loan
 ├── Classification on Inputs
 ├── Offers
-└── Additional Data
+├── Additional Data
+└── Pre Qualifier
 ```
 
 Each branch has a distinct role in the loan lifecycle.
@@ -278,3 +281,32 @@ Validates income and tax compliance.
 
 - System-generated insights
 - Credit models
+
+---
+
+# 7. Pre Qualifier
+
+**Pre Qualifier** is a direct child of **Loan**. It is the item a borrower app selects for the dedupe check: the app shares PAN, date of birth and phone, and the lender answers whether it accepts or rejects the lead before an offer is asked for.
+
+---
+
+# 8. Personal Loan Category IDs (FIS12 2.3.0 PL)
+
+Each category ID must mean one thing across every FIS12 branch. Personal Loan keeps the IDs that the 2.3.0 base already uses for personal loans. The dedupe item gets a new ID.
+
+| Category | Code | ID | Parent | Note |
+| :------- | :--- | :- | :----- | :--- |
+| Loan | `LOAN` | `101110` | – | Root |
+| Unsecured Personal | `UNSECURED_PERSONAL` | `104110` | `101110` | |
+| Offers | `OFFERS` | `104112` | `101110` | |
+| Additional Data | `ADDITIONAL_DATA` | `104129` | `101110` | |
+| Personal Financing | `PERSONAL_FINANCING` | `101111` | `104110` | As in the 2.3.0 PL examples |
+| Term Loan | `TERM_LOAN` | `101117` | `104112` | As in the 2.3.0 PL examples |
+| Bureau Loan | `BUREAU_LOAN` | `101211` | `104129` | As in the 2.3.0 PL examples |
+| Pre Qualifier | `PRE_QUALIFIER` | `PRE_QUALIFIER_ID_TBD` | `101110` | New ID, to be agreed with the registry owner |
+
+Notes:
+
+- `PRE_QUALIFIER_ID_TBD` is a placeholder. The final ID must be agreed with the registry owner before this is published.
+- Pre Qualifier must not use `104137`. That ID is `STATEMENT_UPLOAD` in the 2.3.0 base catalog.
+- Pre Qualifier must not use `101125`, and Bureau Loan must not use `101124`. In FIS12 2.0.3 these IDs meant `PRE_QUALIFIER` and `BUREAU_LOAN`, but in 2.3.0 they mean `PRIVATE_LTD` and `SOLE_PROPRIETORSHIP`.
