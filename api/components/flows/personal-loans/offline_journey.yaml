@@ -1,11 +1,15 @@
 summary: Personal Loan - Offline Journey
 details:
-  - description: The same as single redirection, with an offline step in the lender's journey. The fulfillment type is SEMI_ONLINE and the JOURNEY_OFFLINE step replaces SINGLE_REDIRECTION. While the offline step is open, the form status is OFFLINE_PENDING.
+  - description: The same as single redirection, with an offline step in the lender's journey. The fulfillment type is SEMI_ONLINE and the JOURNEY_OFFLINE step replaces SINGLE_REDIRECTION. While the offline step is open, the form status is OFFLINE_PENDING. JOURNEY_OFFLINE stays IN_PROGRESS until the whole journey is done.
     mermaid: >-
       sequenceDiagram
         title Personal Loan Offline Journey
         participant Borrower Platform (BAP)
         participant Lender Platform (BPP)
+        Borrower Platform (BAP)->>Lender Platform (BPP): search
+        Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         Borrower Platform (BAP)->>Lender Platform (BPP): select
         Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
         Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -20,19 +24,105 @@ details:
         Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         Lender Platform (BPP)->>Borrower Platform (BAP): on_status
         Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Borrower Platform (BAP)->>Lender Platform (BPP): select
+        Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
         Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
 references: if any
 steps:
-  - summary: The borrower app sends the personal details for the offline journey item. This select asks the lender for an offer.
-    api: select
+  - summary: The borrower app submits the personal details form for the offline journey item. In 2.3.0 a form sent in on_search is submitted in search.
+    api: search
     details:
-      - description: The borrower app sends the personal details for the offline journey item. This select asks the lender for an offer.
+      - description: The borrower app submits the personal details form for the offline journey item. In 2.3.0 a form sent in on_search is submitted in search.
         mermaid: >-
           sequenceDiagram
             title Personal Loan Offline Journey
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+              Borrower Platform (BAP)->>Lender Platform (BPP): search
+              Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/search/search_request_offline.yaml"
+  - summary: The lender sends the offer for the offline journey. PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+    api: on_search
+    details:
+      - description: The lender sends the offer for the offline journey. PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Offline Journey
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_search/on_search_request_offline.yaml"
+  - summary: The borrower accepts the offer. The select names the offer (child item).
+    api: select
+    details:
+      - description: The borrower accepts the offer. The select names the offer (child item).
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Offline Journey
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             rect rgb(191, 223, 255)
               Borrower Platform (BAP)->>Lender Platform (BPP): select
               Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
@@ -49,21 +139,29 @@ steps:
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     reference: if any
     example:
       value:
         $ref: "../../examples/personal-loans/select/select_request_offline.yaml"
-  - summary: The lender sends the offer and, in the same message, the link to its offline journey (JOURNEY_OFFLINE).
+  - summary: The lender confirms the accepted offer with the quote and, in the same message, sends the link to its offline journey (JOURNEY_OFFLINE). LOAN_OFFER is COMPLETED.
     api: on_select
     details:
-      - description: The lender sends the offer and, in the same message, the link to its offline journey (JOURNEY_OFFLINE).
+      - description: The lender confirms the accepted offer with the quote and, in the same message, sends the link to its offline journey (JOURNEY_OFFLINE). LOAN_OFFER is COMPLETED.
         mermaid: >-
           sequenceDiagram
             title Personal Loan Offline Journey
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             rect rgb(191, 223, 255)
@@ -80,6 +178,10 @@ steps:
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     reference: if any
@@ -95,6 +197,10 @@ steps:
             title Personal Loan Offline Journey
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -110,6 +216,10 @@ steps:
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
@@ -117,15 +227,19 @@ steps:
     example:
       value:
         $ref: "../../examples/personal-loans/on_status/on_status_offline_pending.yaml"
-  - summary: The lender sends an unsolicited on_status once the offline step and KYC are completed.
+  - summary: The lender sends an unsolicited on_status once KYC is completed. JOURNEY_OFFLINE stays IN_PROGRESS until the whole journey is done.
     api: on_status
     details:
-      - description: The lender sends an unsolicited on_status once the offline step and KYC are completed.
+      - description: The lender sends an unsolicited on_status once KYC is completed. JOURNEY_OFFLINE stays IN_PROGRESS until the whole journey is done.
         mermaid: >-
           sequenceDiagram
             title Personal Loan Offline Journey
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -141,6 +255,10 @@ steps:
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
@@ -157,6 +275,10 @@ steps:
             title Personal Loan Offline Journey
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -172,6 +294,10 @@ steps:
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
@@ -188,6 +314,10 @@ steps:
             title Personal Loan Offline Journey
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -203,6 +333,10 @@ steps:
               Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             end
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
@@ -210,15 +344,19 @@ steps:
     example:
       value:
         $ref: "../../examples/personal-loans/on_status/on_status_offline_repayment.yaml"
-  - summary: The lender sends an unsolicited on_status after the loan agreement is signed. The loan is SANCTIONED.
+  - summary: The lender sends an unsolicited on_status after the loan agreement is signed. The whole journey is done, so JOURNEY_OFFLINE is COMPLETED. The loan is SANCTIONED.
     api: on_status
     details:
-      - description: The lender sends an unsolicited on_status after the loan agreement is signed. The loan is SANCTIONED.
+      - description: The lender sends an unsolicited on_status after the loan agreement is signed. The whole journey is done, so JOURNEY_OFFLINE is COMPLETED. The loan is SANCTIONED.
         mermaid: >-
           sequenceDiagram
             title Personal Loan Offline Journey
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -235,12 +373,94 @@ steps:
               Lender Platform (BPP)->>Borrower Platform (BAP): on_status
               Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             end
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     reference: if any
     example:
       value:
         $ref: "../../examples/personal-loans/on_status/on_status_offline_loan_agreement.yaml"
+  - summary: Optional. The borrower app shares the submission id of the offline journey form. In 2.3.0 a form sent in on_select is submitted in select.
+    api: select
+    details:
+      - description: Optional. The borrower app shares the submission id of the offline journey form. In 2.3.0 a form sent in on_select is submitted in select.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Offline Journey
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+              Borrower Platform (BAP)->>Lender Platform (BPP): select
+              Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/select/select_request_offline_submission.yaml"
+  - summary: The lender returns the order with the latest step statuses.
+    api: on_select
+    details:
+      - description: The lender returns the order with the latest step statuses.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Offline Journey
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            rect rgb(191, 223, 255)
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+              Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_select/on_select_request_offline_submission.yaml"
   - summary: The lender sends an unsolicited on_confirm once the loan is disbursed (DISBURSED).
     api: on_confirm
     details:
@@ -250,6 +470,10 @@ steps:
             title Personal Loan Offline Journey
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): select
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
@@ -263,6 +487,10 @@ steps:
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             rect rgb(191, 223, 255)
               Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm

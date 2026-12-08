@@ -1,6 +1,6 @@
 # Common Forms Fields
 
-Personal Loan publishes its personal details form inline in the `on_search` catalog item, under the form heading `PERSONAL_INFORMATION`, with `mime_type: none`. Each field is declared with its type (`string`, `enum` or `boolean`). The borrower app renders the form on its own screen and sends the values in `xinput.form.data` of the `select` that asks for an offer.
+Personal Loan publishes its personal details form inline in the `on_search` catalog item, under the form heading `PERSONAL_INFORMATION`, with `mime_type: none`. Each field is declared with its type (`string`, `enum` or `boolean`). The borrower app renders the form on its own screen and submits the values in `xinput.form.data` of `search`, as 2.3.0 requires for a form sent in `on_search`. The lender answers with the offer in `on_search`.
 
 There is no Account Aggregator field (`aa_id`) and no loan amount form (`SET_LOAN_AMOUNT`) in Personal Loan.
 

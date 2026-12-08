@@ -1,6 +1,6 @@
 summary: Personal Loan - Dedupe Accepted
 details:
-  - description: Before asking for an offer, the borrower app checks with the lender whether it will accept the lead. The lender accepts it, and the borrower app then asks for the offer.
+  - description: Before asking for an offer, the borrower app checks with the lender whether it will accept the lead. The lender accepts it, and the borrower app then submits the personal details in search to get the offer.
     mermaid: >-
       sequenceDiagram
         title Personal Loan Dedupe Check
@@ -10,9 +10,9 @@ details:
         Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
         Lender Platform (BPP)->>Borrower Platform (BAP): on_select
         Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-        Borrower Platform (BAP)->>Lender Platform (BPP): select
+        Borrower Platform (BAP)->>Lender Platform (BPP): search
         Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-        Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_search
         Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
 references: if any
 steps:
@@ -31,9 +31,9 @@ steps:
             end
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     reference: if any
     example:
@@ -54,18 +54,18 @@ steps:
               Lender Platform (BPP)->>Borrower Platform (BAP): on_select
               Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             end
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     reference: if any
     example:
       value:
         $ref: "../../examples/dedupe/on_select/on_select_request.yaml"
-  - summary: The borrower app sends the personal details the borrower filled in on its own screen. This select asks the lender for an offer.
-    api: select
+  - summary: The borrower app submits the personal details form from the catalog. In 2.3.0 a form sent in on_search is submitted in search.
+    api: search
     details:
-      - description: The borrower app sends the personal details the borrower filled in on its own screen. This select asks the lender for an offer.
+      - description: The borrower app submits the personal details form from the catalog. In 2.3.0 a form sent in on_search is submitted in search.
         mermaid: >-
           sequenceDiagram
             title Personal Loan Dedupe Check
@@ -76,19 +76,19 @@ steps:
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             rect rgb(191, 223, 255)
-              Borrower Platform (BAP)->>Lender Platform (BPP): select
+              Borrower Platform (BAP)->>Lender Platform (BPP): search
               Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             end
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_search
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
     reference: if any
     example:
       value:
-        $ref: "../../examples/personal-loans/select/select_request_offer.yaml"
-  - summary: The lender sends the offer and, in the same message, the link to its own loan journey (SINGLE_REDIRECTION).
-    api: on_select
+        $ref: "../../examples/personal-loans/search/search_request_offer.yaml"
+  - summary: "The lender sends the offer: the loan terms (LOAN_INFO), the amounts (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS."
+    api: on_search
     details:
-      - description: The lender sends the offer and, in the same message, the link to its own loan journey (SINGLE_REDIRECTION).
+      - description: "The lender sends the offer: the loan terms (LOAN_INFO), the amounts (LOAN_OFFER) and the step statuses. PERSONAL_INFORMATION is COMPLETED and LOAN_OFFER is IN_PROGRESS."
         mermaid: >-
           sequenceDiagram
             title Personal Loan Dedupe Check
@@ -98,13 +98,13 @@ steps:
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_select
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Borrower Platform (BAP)->>Lender Platform (BPP): search
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             rect rgb(191, 223, 255)
-              Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+              Lender Platform (BPP)->>Borrower Platform (BAP): on_search
               Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             end
     reference: if any
     example:
       value:
-        $ref: "../../examples/personal-loans/on_select/on_select_request_offer.yaml"
+        $ref: "../../examples/personal-loans/on_search/on_search_request_offer.yaml"
