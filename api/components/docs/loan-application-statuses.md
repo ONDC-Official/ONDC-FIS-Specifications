@@ -86,7 +86,7 @@ When a step fails, the lender sends an unsolicited `on_status` in which the fail
 | KYC failure | `KYC` | `80204` |
 | Account verification failure | `BANK_ACCOUNT_VERIFICATION` | `80206` |
 | Repayment setup failure | `REPAYMENT` | `80207` |
-| E-sign failure | `LOAN_AGREEMENT` | `80209` |
+| Loan agreement signing failure (Aadhaar eSign or clickwrap) | `LOAN_AGREEMENT` | `80209` |
 
 ---
 
