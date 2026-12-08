@@ -18,6 +18,13 @@ const process = require("process");
 // Strict checks on every spec file before anything is built; exits 1 on failure.
 require("./check-yaml.js");
 
+// The PL field rules must match the examples (TECH-1856); exits 1 if they do not.
+const staleAttributes = require("./attributes/generate.js").outOfSync();
+if (staleAttributes.length) {
+  console.error(`[attributes] out of date: ${staleAttributes.join(", ")}. Run node attributes/generate.js`);
+  process.exit(1);
+}
+
 const args = process.argv.slice(2);
 // var example_set = args[0]
 // var flow_set = args[1]

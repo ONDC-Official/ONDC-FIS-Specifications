@@ -1,0 +1,564 @@
+select:
+  context:
+    domain:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: ONDC:FIS12:PL
+      description: Domain of the message. Always ONDC:FIS12:PL for Personal Loan
+    location:
+      country:
+        code:
+          required: MANDATORY
+          type: string
+          owner: BAP
+          usage: IND
+          description: Country code, ISO 3166-1 alpha-3
+        _description:
+          required: MANDATORY
+          type: object
+          owner: BAP
+          usage: '--'
+          description: Country of the transaction
+      city:
+        code:
+          required: MANDATORY
+          type: string
+          owner: BAP
+          usage: std:080 | *
+          description: City code. '*' means every city the lender serves
+        _description:
+          required: MANDATORY
+          type: object
+          owner: BAP
+          usage: '--'
+          description: City of the transaction
+      _description:
+        required: MANDATORY
+        type: object
+        owner: BAP
+        usage: '--'
+        description: Location where the transaction takes place
+    action:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: search | on_search | select | on_select | on_confirm | on_status | update | on_update
+      description: Action of this message
+    version:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: 2.3.0
+      description: Version of the specification. Always 2.3.0
+    bap_id:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: bap.example.com
+      description: Subscriber id of the borrower app (BAP)
+    bap_uri:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: https://bap.example.com
+      description: Subscriber URI of the borrower app (BAP)
+    bpp_id:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: bpp.example.com
+      description: Subscriber id of the lender platform (BPP)
+    bpp_uri:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: https://bpp.example.com
+      description: Subscriber URI of the lender platform (BPP)
+    transaction_id:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: 4179de3c-7088-4732-9786-e1fdba540b56
+      description: Unique id of the transaction. Stays the same from search to the end of the loan
+    message_id:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: bb579fb8-cb82-4824-be12-fcbc405b6608
+      description: Unique id of the request. The callback uses the same message_id
+    timestamp:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: '2026-06-05T09:09:10.000Z'
+      description: Time the message was created, RFC 3339
+    ttl:
+      required: MANDATORY
+      type: string
+      owner: BAP
+      usage: PT10M
+      description: How long the message is valid, ISO 8601 duration
+    _description:
+      required: MANDATORY
+      type: object
+      owner: BAP
+      usage: '--'
+      description: 'Context of the message: domain, action, version, participants and transaction'
+  message:
+    order:
+      provider:
+        id:
+          required: MANDATORY
+          type: string
+          owner: BAP
+          usage: PROVIDER_ID
+          description: Unique id of the object
+        _description:
+          required: MANDATORY
+          type: object
+          owner: BAP
+          usage: '--'
+          description: Lender of the order
+      items:
+        id:
+          required: MANDATORY
+          type: string
+          owner: BAP
+          usage: ITEM_ID_DEDUPE
+          description: Item id
+        _description:
+          required: MANDATORY
+          type: array
+          owner: BAP
+          usage: '--'
+          description: Loan items
+      fulfillments:
+        id:
+          required: MANDATORY
+          type: string
+          owner: BAP
+          usage: F9
+          description: Fulfillment id
+        type:
+          required: MANDATORY
+          type: string
+          owner: BAP
+          usage: ONLINE | SEMI_ONLINE | DEDUPE
+          description: 'Journey type: ONLINE (single redirection), SEMI_ONLINE (offline journey) or DEDUPE'
+        customer:
+          person:
+            dob:
+              required: MANDATORY
+              type: string
+              owner: BAP
+              usage: '1991-11-17'
+              description: Date of birth of the borrower
+            creds:
+              id:
+                required: MANDATORY
+                type: string
+                owner: BAP
+                usage: RKUIS4815T
+                description: Credential number, for example the PAN
+              type:
+                required: MANDATORY
+                type: string
+                owner: BAP
+                usage: PAN
+                description: Credential type
+              _description:
+                required: MANDATORY
+                type: array
+                owner: BAP
+                usage: '--'
+                description: Credentials of the borrower
+            _description:
+              required: MANDATORY
+              type: object
+              owner: BAP
+              usage: '--'
+              description: Borrower
+          contact:
+            phone:
+              required: MANDATORY
+              type: string
+              owner: BAP
+              usage: '+919999999999'
+              description: Phone number of the borrower
+            email:
+              required: MANDATORY
+              type: string
+              owner: BAP
+              usage: john.doe@example.com
+              description: Email of the borrower
+            _description:
+              required: MANDATORY
+              type: object
+              owner: BAP
+              usage: '--'
+              description: Contact of the borrower
+          _description:
+            required: MANDATORY
+            type: object
+            owner: BAP
+            usage: '--'
+            description: Borrower details for the dedupe check
+        _description:
+          required: MANDATORY
+          type: array
+          owner: BAP
+          usage: '--'
+          description: 'Fulfillment of the loan: journey type, state and steps'
+      _description:
+        required: MANDATORY
+        type: object
+        owner: BAP
+        usage: '--'
+        description: Order
+    _description:
+      required: MANDATORY
+      type: object
+      owner: BAP
+      usage: '--'
+      description: Message body
+on_select:
+  context:
+    domain:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: ONDC:FIS12:PL
+      description: Domain of the message. Always ONDC:FIS12:PL for Personal Loan
+    location:
+      country:
+        code:
+          required: MANDATORY
+          type: string
+          owner: BPP
+          usage: IND
+          description: Country code, ISO 3166-1 alpha-3
+        _description:
+          required: MANDATORY
+          type: object
+          owner: BPP
+          usage: '--'
+          description: Country of the transaction
+      city:
+        code:
+          required: MANDATORY
+          type: string
+          owner: BPP
+          usage: std:080 | *
+          description: City code. '*' means every city the lender serves
+        _description:
+          required: MANDATORY
+          type: object
+          owner: BPP
+          usage: '--'
+          description: City of the transaction
+      _description:
+        required: MANDATORY
+        type: object
+        owner: BPP
+        usage: '--'
+        description: Location where the transaction takes place
+    action:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: search | on_search | select | on_select | on_confirm | on_status | update | on_update
+      description: Action of this message
+    version:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: 2.3.0
+      description: Version of the specification. Always 2.3.0
+    bap_id:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: bap.example.com
+      description: Subscriber id of the borrower app (BAP)
+    bap_uri:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: https://bap.example.com
+      description: Subscriber URI of the borrower app (BAP)
+    bpp_id:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: bpp.example.com
+      description: Subscriber id of the lender platform (BPP)
+    bpp_uri:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: https://bpp.example.com
+      description: Subscriber URI of the lender platform (BPP)
+    transaction_id:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: 4179de3c-7088-4732-9786-e1fdba540b56
+      description: Unique id of the transaction. Stays the same from search to the end of the loan
+    message_id:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: bb579fb8-cb82-4824-be12-fcbc405b6608
+      description: Unique id of the request. The callback uses the same message_id
+    timestamp:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: '2026-06-05T09:09:12.000Z'
+      description: Time the message was created, RFC 3339
+    ttl:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: PT30M
+      description: How long the message is valid, ISO 8601 duration
+    _description:
+      required: MANDATORY
+      type: object
+      owner: BPP
+      usage: '--'
+      description: 'Context of the message: domain, action, version, participants and transaction'
+  message:
+    order:
+      provider:
+        id:
+          required: MANDATORY
+          type: string
+          owner: BPP
+          usage: PROVIDER_ID
+          description: Unique id of the object
+        descriptor:
+          images:
+            url:
+              required: MANDATORY
+              type: string
+              owner: BPP
+              usage: https://www.icicibank.com/content/dam/icicibank/india/assets/images/header/logo.png
+              description: URL of the image
+            size_type:
+              required: OPTIONAL
+              type: string
+              owner: BPP
+              usage: sm
+              description: Size of the image
+            _description:
+              required: OPTIONAL
+              type: array
+              owner: BPP
+              usage: '--'
+              description: Images of the lender
+          name:
+            required: MANDATORY
+            type: string
+            owner: BPP
+            usage: ICICI Bank
+            description: Name
+          short_desc:
+            required: OPTIONAL
+            type: string
+            owner: BPP
+            usage: ICICI Bank Ltd
+            description: Short description
+          long_desc:
+            required: OPTIONAL
+            type: string
+            owner: BPP
+            usage: ICICI Bank Ltd, India.
+            description: Long description
+          _description:
+            required: MANDATORY
+            type: object
+            owner: BPP
+            usage: '--'
+            description: Name and details of the object
+        _description:
+          required: MANDATORY
+          type: object
+          owner: BPP
+          usage: '--'
+          description: Lender of the order
+      items:
+        id:
+          required: MANDATORY
+          type: string
+          owner: BPP
+          usage: ITEM_ID_DEDUPE
+          description: Item id
+        descriptor:
+          code:
+            required: MANDATORY
+            type: string
+            owner: BPP
+            usage: LOAN | PRE_QUALIFIER
+            description: Code of the object, from the enum list
+          name:
+            required: MANDATORY
+            type: string
+            owner: BPP
+            usage: Pre Qualifier
+            description: Name
+          _description:
+            required: MANDATORY
+            type: object
+            owner: BPP
+            usage: '--'
+            description: Name and details of the object
+        category_ids:
+          required: MANDATORY
+          type: array
+          owner: BPP
+          usage: PRE_QUALIFIER_ID_TBD
+          description: Category ids of the item
+        fulfillment_ids:
+          required: MANDATORY
+          type: array
+          owner: BPP
+          usage: F9
+          description: Fulfillment ids of the item
+        _description:
+          required: MANDATORY
+          type: array
+          owner: BPP
+          usage: '--'
+          description: Loan items
+      fulfillments:
+        id:
+          required: MANDATORY
+          type: string
+          owner: BPP
+          usage: F9
+          description: Fulfillment id
+        type:
+          required: MANDATORY
+          type: string
+          owner: BPP
+          usage: ONLINE | SEMI_ONLINE | DEDUPE
+          description: 'Journey type: ONLINE (single redirection), SEMI_ONLINE (offline journey) or DEDUPE'
+        customer:
+          person:
+            dob:
+              required: MANDATORY
+              type: string
+              owner: BPP
+              usage: '1991-11-17'
+              description: Date of birth of the borrower
+            creds:
+              id:
+                required: MANDATORY
+                type: string
+                owner: BPP
+                usage: RKUIS4815T
+                description: Credential number, for example the PAN
+              type:
+                required: MANDATORY
+                type: string
+                owner: BPP
+                usage: PAN
+                description: Credential type
+              _description:
+                required: MANDATORY
+                type: array
+                owner: BPP
+                usage: '--'
+                description: Credentials of the borrower
+            _description:
+              required: MANDATORY
+              type: object
+              owner: BPP
+              usage: '--'
+              description: Borrower
+          contact:
+            phone:
+              required: MANDATORY
+              type: string
+              owner: BPP
+              usage: '+919999999999'
+              description: Phone number of the borrower
+            email:
+              required: MANDATORY
+              type: string
+              owner: BPP
+              usage: john.doe@example.com
+              description: Email of the borrower
+            _description:
+              required: MANDATORY
+              type: object
+              owner: BPP
+              usage: '--'
+              description: Contact of the borrower
+          _description:
+            required: MANDATORY
+            type: object
+            owner: BPP
+            usage: '--'
+            description: Borrower details for the dedupe check
+        state:
+          descriptor:
+            code:
+              required: MANDATORY
+              type: string
+              owner: BPP
+              usage: >-
+                INITIATED | SANCTIONED | DISBURSED | PENDING | REJECTED | COMPLETED | CANCELLED |
+                ACCEPTED
+              description: Loan state
+            _description:
+              required: MANDATORY
+              type: object
+              owner: BPP
+              usage: '--'
+              description: Name and details of the object
+          _description:
+            required: MANDATORY
+            type: object
+            owner: BPP
+            usage: '--'
+            description: State of the loan
+        _description:
+          required: MANDATORY
+          type: array
+          owner: BPP
+          usage: '--'
+          description: 'Fulfillment of the loan: journey type, state and steps'
+      _description:
+        required: MANDATORY
+        type: object
+        owner: BPP
+        usage: '--'
+        description: Order
+    _description:
+      required: MANDATORY
+      type: object
+      owner: BPP
+      usage: '--'
+      description: Message body
+  error:
+    code:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: '80246'
+      description: Error code, from the PL error codes
+    message:
+      required: MANDATORY
+      type: string
+      owner: BPP
+      usage: Lender Policy rejection. The lead is a duplicate of an existing application with the lender.
+      description: Readable error message
+    _description:
+      required: OPTIONAL
+      type: object
+      owner: BPP
+      usage: '--'
+      description: Reason the request could not be served
