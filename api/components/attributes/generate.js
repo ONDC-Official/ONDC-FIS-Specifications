@@ -25,8 +25,8 @@ const DD = "examples/dedupe";
 const SETS = {
   "Personal-Loan": {
     summary: "Personal Loan - offer and loan journey",
-    search: [`${PL}/search/search-request-common.yaml`],
-    on_search: [`${PL}/on_search/on_search_request_common.yaml`],
+    search: [`${PL}/search/search-request-common.yaml`, `${PL}/search/search_request_offer.yaml`, `${PL}/search/search_request_offline.yaml`],
+    on_search: [`${PL}/on_search/on_search_request_common.yaml`, `${PL}/on_search/on_search_request_offer.yaml`, `${PL}/on_search/on_search_request_offline.yaml`],
     select: [`${PL}/select/select_request_offer.yaml`, `${PL}/select/select_request_offline.yaml`],
     on_select: [`${PL}/on_select/on_select_request_offer.yaml`, `${PL}/on_select/on_select_request_offline.yaml`],
     on_status: ["sr_kyc", "sr_bank_account", "sr_repayment", "sr_loan_agreement", "offline_pending", "offline_kyc", "offline_bank_account", "offline_repayment", "offline_loan_agreement"].map((k) => `${PL}/on_status/on_status_${k}.yaml`),
@@ -39,12 +39,12 @@ const SETS = {
   },
   "Personal-Loan-No-Offer": {
     summary: "Personal Loan - no offer",
-    on_select: ["cibil", "pincode", "limits", "lender_policy"].map((k) => `${PL}/on_select/on_select_no_offer_${k}.yaml`),
+    on_search: ["cibil", "pincode", "limits", "lender_policy"].map((k) => `${PL}/on_search/on_search_no_offer_${k}.yaml`),
   },
   "Personal-Loan-Journey-Submission": {
     summary: "Personal Loan - submission id of the lender's journey form (optional)",
-    select: [`${PL}/select/select_request_sr_submission.yaml`],
-    on_select: [`${PL}/on_select/on_select_request_sr_submission.yaml`],
+    select: [`${PL}/select/select_request_sr_submission.yaml`, `${PL}/select/select_request_offline_submission.yaml`],
+    on_select: [`${PL}/on_select/on_select_request_sr_submission.yaml`, `${PL}/on_select/on_select_request_offline_submission.yaml`],
   },
   "Personal-Loan-Rejection": {
     summary: "Personal Loan - rejection during the journey",
