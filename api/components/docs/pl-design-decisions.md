@@ -17,6 +17,7 @@ Every PL flow and example on this branch must follow the decisions below. A chan
 
 - Domain and version: every PL message uses `context.domain = ONDC:FIS12:PL` and `context.version = 2.3.0`.
 - Neither journey uses `init`, `on_init` or a BAP-sent `confirm`. The lender sends an unsolicited `on_confirm` when the loan is disbursed.
+- There is no BAP-sent `status`. The lender pushes every change in an unsolicited `on_status` (or `on_update`), and the Tunnel policy for PL (TECH-1861) does not open `status`.
 - A form the lender sends in an `on_<action>` is submitted in the same action (2.3.0). The borrower app submits the personal details form from the catalog in `search`, and the lender sends the offer in `on_search`.
 - The borrower accepts the offer in `select`. The `on_select` carries the link to the lender's journey (`SINGLE_REDIRECTION`, or `JOURNEY_OFFLINE` in the offline journey). The borrower app may share the submission id of that form in `select`.
 - Fulfillment type `DEDUPE` is used for the dedupe check.
