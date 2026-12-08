@@ -1,6 +1,6 @@
 # Loan Application Statuses
 
-The lender reports the progress of a Personal Loan application as a chain of steps (stops) in `fulfillments[].stops`. The steps use the Sachet Loan and Business Loan status words, plus `FAILED`, and keep the method the lender used for each step. The Tunnel checks these values.
+The lender reports the progress of a Personal Loan application as a chain of steps (stops) in `fulfillments[].stops`. The steps use the Secured Loan and Business Loan status words, plus `FAILED`, and keep the method the lender used for each step. The Tunnel checks these values.
 
 - The **step** is the stop `type`.
 - The **status** is `instructions.code`.
@@ -15,8 +15,8 @@ This replaces the FIS12 2.0.3 model, where the same information was carried in t
 
 | # | Step (`type`) | Notes |
 | :- | :------------ | :---- |
-| 1 | `PERSONAL_INFORMATION` | Personal details shared by the borrower in `select`. |
-| 2 | `LOAN_OFFER` | The offer sent in `on_select`. |
+| 1 | `PERSONAL_INFORMATION` | Personal details shared by the borrower in `search`. |
+| 2 | `LOAN_OFFER` | The offer sent in `on_search` and accepted in `select`. |
 | 3 | `SINGLE_REDIRECTION` or `JOURNEY_OFFLINE` | The lender's own journey. `JOURNEY_OFFLINE` is used in the offline journey. |
 | 4 | `KYC` | |
 | 5 | `BANK_ACCOUNT_VERIFICATION` | Always comes before `REPAYMENT`. |
@@ -38,10 +38,20 @@ This replaces the FIS12 2.0.3 model, where the same information was carried in t
 
 | Event | Status |
 | :---- | :----- |
-| The offer is shown to the borrower (`on_select`) | `IN_PROGRESS` |
-| The borrower accepts the offer | `COMPLETED` |
+| The offer is shown to the borrower (`on_search`) | `IN_PROGRESS` |
+| The borrower accepts the offer (`select`, shown in `on_select`) | `COMPLETED` |
 
 FIS12 2.0.3 used `FINALIZED` and `SELECTED` for this step. The mapping above is proposed and must be agreed in the review of this change.
+
+### SINGLE_REDIRECTION and JOURNEY_OFFLINE
+
+| Event | Status |
+| :---- | :----- |
+| The link to the lender's journey is sent with the accepted offer (`on_select`) | `PENDING` |
+| The borrower is on the lender's journey | `IN_PROGRESS` |
+| The whole journey is done: every later step, up to the loan agreement, is `COMPLETED` | `COMPLETED` |
+
+The journey link is a form sent in `on_select`, so the borrower app may share its submission id in `select` (2.3.0: a form is submitted in the same action that sent it).
 
 ---
 
