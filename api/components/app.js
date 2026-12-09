@@ -15,8 +15,8 @@ addFormats(ajv);
 require("ajv-errors")(ajv);
 const process = require("process");
 
-// Strict checks on every spec file before anything is built; exits 1 on failure.
-require("./check-yaml.js");
+// Spec checks on every file before anything is built (see tests/README.md); exits 1 on failure.
+require("./tests");
 
 const args = process.argv.slice(2);
 // var example_set = args[0]
@@ -50,22 +50,8 @@ const BUILD = {
   attributes: "attributes",
   error: "errorCode",
   tlc: "tlc",
-  checkAttributes: "checkAttributes",
-  refreshSchema: "refreshSchema"
+  checkAttributes: "checkAttributes"
 };
-
-// Keep the published API schema from the committed build.yaml and regenerate only
-// the x-* sections. The pinned beckn-core submodule lacks some published fields
-// (e.g. mime_type none), so a rebuild from a clean checkout would drop them.
-// Run `node app.js refreshSchema` to rebuild the schema from beckn-core on purpose.
-const SCHEMA_KEYS = ["openapi", "info", "security", "paths", "components"];
-function loadPublishedSchema() {
-  if (process.argv.includes(BUILD.refreshSchema) || !fs.existsSync(outputPath)) return null;
-  const build = yaml.load(fs.readFileSync(outputPath, "utf8"));
-  const schema = {};
-  for (const key of SCHEMA_KEYS) if (build[key] !== undefined) schema[key] = build[key];
-  return schema.paths && schema.components ? schema : null;
-}
 
 async function baseYMLFile(file) {
   try {
@@ -292,10 +278,7 @@ async function validateAttributes(attribute, schemaMap) {
 async function getSwaggerYaml(example_set, outputPath) {
   try {
     const schema = await baseYMLFile(example_yaml);
-    const publishedSchema = loadPublishedSchema();
-    const baseYAML = publishedSchema
-      ? await $RefParser.dereference(JSON.parse(JSON.stringify(publishedSchema)))
-      : await baseYMLFile(base_yaml);
+    const baseYAML = await baseYMLFile(base_yaml);
     const { flows, examples: exampleSets, enum: enums, tags,attributes } = schema || [];
     const { paths } = baseYAML;
     let hasTrueResult = false; // Flag variable
@@ -349,11 +332,7 @@ async function getSwaggerYaml(example_set, outputPath) {
     const missingTags = findMissingTags(tags, exampleSets);
     console.log('Missing Tags:', JSON.stringify(missingTags, null, 2));
 
-    if (hasTrueResult) {
-      // An example does not match the schema: keep the old build.yaml and fail the build.
-      process.exitCode = 1;
-      return;
-    }
+    if (hasTrueResult) return (process.exitCode = 1); // keep the old build.yaml and fail the build
 
     if (!hasTrueResult) {
       //remove these
@@ -362,9 +341,6 @@ async function getSwaggerYaml(example_set, outputPath) {
       buildSwagger(base_yaml, tempPath);
       const spec_file = fs.readFileSync(tempPath);
       const spec = yaml.load(spec_file);
-      if (publishedSchema) {
-        for (const key of SCHEMA_KEYS) if (publishedSchema[key] !== undefined) spec[key] = publishedSchema[key];
-      }
       addEnumTag(spec, schema);
       GenerateYaml(spec, examples, outputPath);
       cleanup();
