@@ -15,6 +15,9 @@ addFormats(ajv);
 require("ajv-errors")(ajv);
 const process = require("process");
 
+// Spec checks on every file before anything is built (see tests/README.md); exits 1 on failure.
+require("./tests");
+
 const args = process.argv.slice(2);
 // var example_set = args[0]
 // var flow_set = args[1]
@@ -329,7 +332,7 @@ async function getSwaggerYaml(example_set, outputPath) {
     const missingTags = findMissingTags(tags, exampleSets);
     console.log('Missing Tags:', JSON.stringify(missingTags, null, 2));
 
-    if (hasTrueResult) return;
+    if (hasTrueResult) return (process.exitCode = 1); // keep the old build.yaml and fail the build
 
     if (!hasTrueResult) {
       //remove these
@@ -344,6 +347,7 @@ async function getSwaggerYaml(example_set, outputPath) {
     }
   } catch (error) {
     console.log("Error generating build file", error);
+    process.exitCode = 1;
   }
 }
 

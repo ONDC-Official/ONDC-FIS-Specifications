@@ -10,6 +10,12 @@ ONDC Financial Services developer guide [link](https://ondc-official.github.io/O
 
 ## Latest Version
 
+This branch (`draft-FIS12-2.3.0-PL`) holds the Personal Loan (PL) specification only.
+
+| Product       | Domain          | Version |
+| ------------- | --------------- | ------- |
+| Personal Loan | `ONDC:FIS12:PL` | 2.3.0   |
+
 ## Earlier Versions
 
 | Version | Release Date | beckn Version                               | Comments                                                                                         |
@@ -32,11 +38,7 @@ This would be possible in the financial service domain by making sure all financ
 
 ## Enabled/Supported use cases on network
 
-* Complete credit use case for Personal-loan.
-* Personal Loan: Without Account Aggregator
-* Loan Foreclosure
-* Pre-Part Payment
-* Missed-EMI Payment
+* Personal Loan
 
 ## Working with Protocol
 
