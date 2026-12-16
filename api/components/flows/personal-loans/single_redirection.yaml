@@ -1,6 +1,6 @@
 summary: Personal Loan - Single Redirection
 details:
-  - description: The lender sends the offer and the link to its own journey in the same on_select. The borrower finishes KYC, bank account verification, e-mandate and the loan agreement on the lender's pages, and the lender sends an unsolicited on_status after each step. No init / on_init and no BAP confirm. The journey starts after the Personal Loan Search flow (search / on_search).
+  - description: The lender sends the offer and the link to its own journey in the same on_select. The borrower finishes KYC, bank account verification, e-mandate and the loan agreement on the lender's pages, and the lender sends an unsolicited on_status when the offer is accepted and after each step. The borrower app may send select at any time to get the latest step statuses. No init / on_init and no BAP confirm. The journey starts after the Personal Loan Search flow (search / on_search).
     mermaid: |-
       sequenceDiagram
         participant Borrower Platform (BAP)
@@ -11,6 +11,9 @@ details:
         Lender Platform (BPP)->>Borrower Platform (BAP): on_select (offer and journey link)
         Borrower Platform (BAP)->>Lender Form Service: form
         Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+        Borrower Platform (BAP)->>Lender Platform (BPP): select
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_select
         Lender Platform (BPP)->>Borrower Platform (BAP): on_status
         Lender Platform (BPP)->>Borrower Platform (BAP): on_status
         Lender Platform (BPP)->>Borrower Platform (BAP): on_status
@@ -99,10 +102,26 @@ steps:
     example:
       value:
         $ref: ../../examples/personal-loans/forms/personal-loans-single-redirection.html
-  - summary: 'Unsolicited on_status after the step: offer accepted, kyc completed.'
+  - summary: 'Unsolicited on_status when the borrower accepts the offer: LOAN_OFFER COMPLETED, SINGLE_REDIRECTION IN_PROGRESS.'
     api: on_status
     details:
-      - description: 'Unsolicited on_status after the step: offer accepted, kyc completed.'
+      - description: 'Unsolicited on_status when the borrower accepts the offer: LOAN_OFFER COMPLETED, SINGLE_REDIRECTION IN_PROGRESS.'
+        mermaid: |-
+          sequenceDiagram
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: ../../examples/personal-loans/on_status/on_status_request_sr_offer_accepted.yaml
+  - summary: 'Unsolicited on_status after the step: KYC completed.'
+    api: on_status
+    details:
+      - description: 'Unsolicited on_status after the step: KYC completed.'
         mermaid: |-
           sequenceDiagram
             participant Borrower Platform (BAP)
@@ -115,6 +134,38 @@ steps:
     example:
       value:
         $ref: ../../examples/personal-loans/on_status/on_status_request_sr_kyc.yaml
+  - summary: 'Optional, at any time during the journey: the borrower app sends select again on the same transaction to get the latest step statuses. There is no submission_id yet, so none is sent.'
+    api: select
+    details:
+      - description: 'Optional, at any time during the journey: the borrower app sends select again on the same transaction to get the latest step statuses. There is no submission_id yet, so none is sent.'
+        mermaid: |-
+          sequenceDiagram
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+            Borrower Platform (BAP)->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: ../../examples/personal-loans/select/select_request_status_sr.yaml
+  - summary: 'Optional: the lender replies with the current step statuses (KYC COMPLETED). It does not underwrite again or change the offer.'
+    api: on_select
+    details:
+      - description: 'Optional: the lender replies with the current step statuses (KYC COMPLETED). It does not underwrite again or change the offer.'
+        mermaid: |-
+          sequenceDiagram
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: ../../examples/personal-loans/on_select/on_select_request_status_sr.yaml
   - summary: 'Unsolicited on_status after the step: bank account verified.'
     api: on_status
     details:

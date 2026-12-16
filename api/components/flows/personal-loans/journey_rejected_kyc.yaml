@@ -1,6 +1,6 @@
 summary: Personal Loan - Rejected During the Journey (KYC failure)
 details:
-  - description: The borrower is redirected to the lender's journey and a step fails. The lender rejects the application after the redirection with reason code 80204. The journey starts after the Personal Loan Search flow (search / on_search), with the dedupe check before the offer is asked for.
+  - description: The borrower is redirected to the lender's journey and a step fails. The lender rejects the application after the redirection with reason code 80204. Before the failing step, the lender sends an unsolicited on_status for each step that succeeds (offer accepted), as in the Personal Loan - Single Redirection flow. They are not shown here. The journey starts after the Personal Loan Search flow (search / on_search), with the dedupe check before the offer is asked for.
     mermaid: |-
       sequenceDiagram
         participant Borrower Platform (BAP)
@@ -10,6 +10,7 @@ details:
         Borrower Platform (BAP)->>Lender Platform (BPP): select (personal details)
         Lender Platform (BPP)->>Borrower Platform (BAP): on_select (offer and journey link)
         Borrower Platform (BAP)->>Lender Form Service: form
+        Note over Borrower Platform (BAP),Lender Platform (BPP): Earlier steps succeed, one on_status each (not shown)
         Lender Platform (BPP)->>Borrower Platform (BAP): on_status
 references: if any
 steps:
@@ -93,10 +94,10 @@ steps:
     example:
       value:
         $ref: ../../examples/personal-loans/forms/personal-loans-single-redirection.html
-  - summary: 'The step fails: the lender sends an unsolicited on_status with the failing step FAILED, fulfillment state REJECTED and error.code 80204 (KYC failure).'
+  - summary: 'The step fails: after the on_status calls for the steps that succeeded (offer accepted), the lender sends an unsolicited on_status with the failing step FAILED, fulfillment state REJECTED and error.code 80204 (KYC failure).'
     api: on_status
     details:
-      - description: 'The step fails: the lender sends an unsolicited on_status with the failing step FAILED, fulfillment state REJECTED and error.code 80204 (KYC failure).'
+      - description: 'The step fails: after the on_status calls for the steps that succeeded (offer accepted), the lender sends an unsolicited on_status with the failing step FAILED, fulfillment state REJECTED and error.code 80204 (KYC failure).'
         mermaid: |-
           sequenceDiagram
             participant Borrower Platform (BAP)
