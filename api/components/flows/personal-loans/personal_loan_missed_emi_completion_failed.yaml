@@ -1,0 +1,145 @@
+summary: Personal Loan - Missed EMI Payment (Payment completion failure)
+details:
+  - description: The borrower pays the missed EMI quote, but the payment fails on the lender's side. The lender sends an unsolicited on_update with error code 80213. The MISSED_EMI_PAYMENT payment stays NOT-PAID and the missed EMI stays DELAYED. To pay again, the borrower app sends update for a new quote and payment link. The same applies to foreclosure and part payment. The flow starts from the on_confirm the lender sends at disbursal in the Personal Loan - Single Redirection flow.
+    mermaid: >-
+      sequenceDiagram
+        title Personal Loan Missed EMI Payment Completion Failure
+        participant Borrower Platform (BAP)
+        participant Lender Platform (BPP)
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+        Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+references: if any
+steps:
+  - summary: The lender confirms the personal loan order once the amount is disbursed.
+    api: on_confirm
+    details:
+      - description: The lender confirms the personal loan order once the amount is disbursed.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment Completion Failure
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            rect rgb(191, 223, 255)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_confirm/on_confirm_request_disbursed_sr.yaml"
+  - summary: The borrower misses EMI 2. The lender sends an unsolicited on_status with EMI 2 DELAYED.
+    api: on_status
+    details:
+      - description: The borrower misses EMI 2. The lender sends an unsolicited on_status with EMI 2 DELAYED.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment Completion Failure
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_status/on_status_request_emi_missed.yaml"
+  - summary: The borrower asks to pay a missed EMI by sending the order ID with update_target payments and label MISSED_EMI_PAYMENT.
+    api: update
+    details:
+      - description: The borrower asks to pay a missed EMI by sending the order ID with update_target payments and label MISSED_EMI_PAYMENT.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment Completion Failure
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+            Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/update/update_request_missed_emi_payment.yaml"
+  - summary: The lender sends the quote and a payment link for the MISSED_EMI_PAYMENT payment (the DELAYED EMI plus the late fee).
+    api: on_update
+    details:
+      - description: The lender sends the quote and a payment link for the MISSED_EMI_PAYMENT payment (the DELAYED EMI plus the late fee).
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment Completion Failure
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            rect rgb(191, 223, 255)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_update/on_update_request_missed_emi_payment_quote.yaml"
+  - summary: The payment fails on the lender's side. The lender sends an unsolicited on_update with error code 80213 (payment completion failure). The MISSED_EMI_PAYMENT payment stays NOT-PAID and EMI 2 stays DELAYED.
+    api: on_update
+    details:
+      - description: The payment fails on the lender's side. The lender sends an unsolicited on_update with error code 80213 (payment completion failure). The MISSED_EMI_PAYMENT payment stays NOT-PAID and EMI 2 stays DELAYED.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment Completion Failure
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_update/on_update_request_missed_emi_payment_completion_failed.yaml"
