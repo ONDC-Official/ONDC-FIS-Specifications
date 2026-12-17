@@ -113,26 +113,26 @@ A borrower drop-off or an expired offer is not a rejection: no message is sent (
 
 After the `on_confirm` at disbursal, every step stays `COMPLETED`. The lender reports the loan in the order status, the fulfillment state and the status of each payment (`payments[].status`).
 
-| Field                     | Values                                                                                                                                                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Order status              | `ACTIVE` while the loan is being repaid, `COMPLETED` once it is closed (last EMI paid or foreclosure paid)                                                                             |
-| Fulfillment state         | `DISBURSED` while the loan is being repaid, `COMPLETED` once it is closed                                                                                                              |
-| Instalment (`INSTALLMENT`) | `NOT-PAID` until it is paid, `PAID` once paid, `DELAYED` once it is missed, `DEFERRED` once a servicing payment covers it (part payment, missed EMI payment or foreclosure) |
-| Servicing payment (`FORECLOSURE`, `PRE_PART_PAYMENT`, `MISSED_EMI_PAYMENT`) | `NOT-PAID` in the quote with the payment link, `PAID` once the borrower pays                                                       |
+| Field                                                                       | Values                                                                                                                                                                      |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Order status                                                                | `ACTIVE` while the loan is being repaid, `COMPLETED` once it is closed (last EMI paid or foreclosure paid)                                                                  |
+| Fulfillment state                                                           | `DISBURSED` while the loan is being repaid, `COMPLETED` once it is closed                                                                                                   |
+| Instalment (`INSTALLMENT`)                                                  | `NOT-PAID` until it is paid, `PAID` once paid, `DELAYED` once it is missed, `DEFERRED` once a servicing payment covers it (part payment, missed EMI payment or foreclosure) |
+| Servicing payment (`FORECLOSURE`, `PRE_PART_PAYMENT`, `MISSED_EMI_PAYMENT`) | `NOT-PAID` in the quote with the payment link, `PAID` once the borrower pays                                                                                                |
 
 ### When the Lender Sends Them
 
-- An unsolicited `on_status` every time an EMI is paid. It carries only that change: the instalment moves from `NOT-PAID` to `PAID`.
+- An unsolicited `on_status` every time an EMI is paid. It sends the full order, and the only change is the paid instalment moving from `NOT-PAID` to `PAID`.
 - No message when an EMI is missed. The instalment shows `DELAYED` in the next message the lender sends, for example the `on_update` quote for a missed EMI payment.
 - For foreclosure, part payment and a missed EMI, the borrower app sends `update` (`update_target` `payments`, with the payment label). The lender replies in `on_update` with the quote and a payment link, then sends an unsolicited `on_update` once the payment is `PAID`.
 
 ### Servicing Failures
 
-| Case                                                                                 | What the lender sends                                                                                                     | Payment statuses                                                                 |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| The lender cannot return a quote or payment link for the `update`                     | `on_update` with only `context` and `error`: `80212` payment initiation failure                                           | No change. No servicing payment is added.                                        |
-| The borrower pays, but the payment fails on the lender's side                         | Unsolicited `on_update` with `error.code` `80213` payment completion failure                                              | The servicing payment stays `NOT-PAID`. The instalments do not change.           |
-| The borrower does not pay the quote                                                   | Nothing                                                                                                                   | The servicing payment stays `NOT-PAID`. To pay later, the borrower app sends `update` again for a new quote and link. |
+| Case                                                              | What the lender sends                                                           | Payment statuses                                                                                                      |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| The lender cannot return a quote or payment link for the `update` | `on_update` with only `context` and `error`: `80212` payment initiation failure | No change. No servicing payment is added.                                                                             |
+| The borrower pays, but the payment fails on the lender's side     | Unsolicited `on_update` with `error.code` `80213` payment completion failure    | The servicing payment stays `NOT-PAID`. The instalments do not change.                                                |
+| The borrower does not pay the quote                               | Nothing                                                                         | The servicing payment stays `NOT-PAID`. To pay later, the borrower app sends `update` again for a new quote and link. |
 
 ---
 
