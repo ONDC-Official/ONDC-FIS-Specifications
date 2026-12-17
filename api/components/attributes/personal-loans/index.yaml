@@ -1,6 +1,7 @@
 # Personal Loan (ONDC:FIS12:PL, version 2.3.0) field rules for the Tunnel validator and Workbench.
-# For every call: whether each field is MANDATORY or OPTIONAL, who fills it (owner), the allowed values
-# or an example (usage) and a description. OPTIONAL means the field is not sent in every case of the
+# owner is the sender of the call, including for echoed fields. usage shows illustrative values.
+# Enforceable constraints come from the schema, protocol enums and field descriptions.
+# OPTIONAL means the field is not sent in every case of the
 # call; where a case needs it (dedupe, offer request, no-offer reply, failed step), the description says so.
 # Personal details fields follow docs/common-forms-fields.md; journey steps follow
 # docs/loan-application-statuses.md. Tags are listed by descriptor code.
@@ -68,7 +69,7 @@ search:
           type: string
           owner: BAP
           usage: IND
-          description: Country code as per ISO 3166-1 and ISO 3166-2 format
+          description: Country code as per ISO 3166-1 alpha-3 (IND for India)
         _description:
           required: MANDATORY
           type: object
@@ -128,7 +129,7 @@ search:
           type: string
           owner: BAP
           usage: BPP
-          description: This field indicates who is the collector of payment. The BAP can set this value to 'bap' if it wants to collect the payment first and settle it to the BPP. If the BPP agrees to those terms, the BPP should not send the payment url. Alternatively, the BPP can set this field with the value 'bpp' if it wants the payment to be made directly.
+          description: 'Who collects the payments: BPP (the lender collects the EMIs and servicing payments).'
         _description:
           required: MANDATORY
           type: object
@@ -153,14 +154,14 @@ search:
               required: MANDATORY
               type: string
               owner: BAP
-              usage: 'true'
+              usage: true | false
               description: Whether the borrower app accepts an offline contract. true or false.
       _description:
         required: MANDATORY
         type: object
         owner: BAP
         usage: '--'
-        description: The intent to buy or avail a product or a service.
+        description: 'The borrower app''s request for personal loan offers: the loan category, the payment collection details and the BAP terms.'
     _description:
       required: MANDATORY
       type: object
@@ -242,7 +243,7 @@ on_search:
           type: string
           owner: BPP
           usage: IND
-          description: Country code as per ISO 3166-1 and ISO 3166-2 format
+          description: Country code as per ISO 3166-1 alpha-3 (IND for India)
         _description:
           required: MANDATORY
           type: object
@@ -295,7 +296,7 @@ on_search:
           type: string
           owner: BPP
           usage: PROVIDER_ID
-          description: Id of the lender.
+          description: Lender-assigned provider ID.
         descriptor:
           images:
             url:
@@ -371,7 +372,7 @@ on_search:
             type: string
             owner: BPP
             usage: 101110 | 104110 | 104112 | 104129
-            description: ID of the category
+            description: 'ID of the parent category. Sent on every category except the root (LOAN, 101110).'
           _description:
             required: MANDATORY
             type: array
@@ -417,13 +418,13 @@ on_search:
             usage: F9 | F1 | F2
             description: Modes through which this item can be fulfilled
           matched:
-            required: MANDATORY
+            required: OPTIONAL
             type: boolean
             owner: BPP
             usage: 'true'
             description: Whether this item is an exact match of the request
           recommended:
-            required: MANDATORY
+            required: OPTIONAL
             type: boolean
             owner: BPP
             usage: 'true'
@@ -546,7 +547,7 @@ on_search:
                     type: object
                     owner: BPP
                     usage: '--'
-                    description: 'Personal email. Optional in the form. Format: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+                    description: 'Personal email. The lender always lists it in the form; the borrower may leave it empty (Required: false). Format: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
                 officialEmail:
                   type:
                     required: MANDATORY
@@ -559,7 +560,7 @@ on_search:
                     type: object
                     owner: BPP
                     usage: '--'
-                    description: 'Official (work) email. Optional in the form. Format: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+                    description: 'Official (work) email. The lender always lists it in the form; the borrower may leave it empty (Required: false). Format: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
                 employmentType:
                   type:
                     required: MANDATORY
@@ -598,7 +599,7 @@ on_search:
                     type: object
                     owner: BPP
                     usage: '--'
-                    description: 'Company name. Optional in the form. Format: ^[A-Za-z0-9][A-Za-z0-9 &.,''()/-]*$'
+                    description: 'Company name. The lender always lists it in the form. The borrower must fill it when employmentType is Salaried; otherwise it may be left empty. Format: ^[A-Za-z0-9][A-Za-z0-9 &.,''()/-]*$'
                 udyamNumber:
                   type:
                     required: MANDATORY
@@ -611,7 +612,7 @@ on_search:
                     type: object
                     owner: BPP
                     usage: '--'
-                    description: 'Udyam registration number. Optional in the form. Format: ^[a-zA-Z0-9-]+$'
+                    description: 'Udyam registration number. The lender always lists it in the form; the borrower may leave it empty (Required: false). Format: ^[a-zA-Z0-9-]+$'
                 addressL1:
                   type:
                     required: MANDATORY
@@ -624,7 +625,7 @@ on_search:
                     type: object
                     owner: BPP
                     usage: '--'
-                    description: 'Address line 1. Optional in the form. Format: ^[A-Za-z0-9\s,./#&''():-]+$'
+                    description: 'Address line 1. The lender always lists it in the form; the borrower may leave it empty (Required: false). Format: ^[A-Za-z0-9\s,./#&''():-]+$'
                 addressL2:
                   type:
                     required: MANDATORY
@@ -637,7 +638,7 @@ on_search:
                     type: object
                     owner: BPP
                     usage: '--'
-                    description: 'Address line 2. Optional in the form. Format: ^[A-Za-z0-9\s,./#&''():-]+$'
+                    description: 'Address line 2. The lender always lists it in the form; the borrower may leave it empty (Required: false). Format: ^[A-Za-z0-9\s,./#&''():-]+$'
                 city:
                   type:
                     required: MANDATORY
@@ -650,7 +651,7 @@ on_search:
                     type: object
                     owner: BPP
                     usage: '--'
-                    description: 'City. Optional in the form. Format: ^[A-Za-z][A-Za-z .''-]*$'
+                    description: 'City. The lender always lists it in the form; the borrower may leave it empty (Required: false). Format: ^[A-Za-z][A-Za-z .''-]*$'
                 state:
                   type:
                     required: MANDATORY
@@ -663,7 +664,7 @@ on_search:
                     type: object
                     owner: BPP
                     usage: '--'
-                    description: 'State. Optional in the form. Format: ^[A-Za-z][A-Za-z .''-]*$'
+                    description: 'State. The lender always lists it in the form; the borrower may leave it empty (Required: false). Format: ^[A-Za-z][A-Za-z .''-]*$'
                 pincode:
                   type:
                     required: MANDATORY
@@ -676,7 +677,7 @@ on_search:
                     type: object
                     owner: BPP
                     usage: '--'
-                    description: 'Pincode. Optional in the form. Format: ^[1-9][0-9]{5}$'
+                    description: 'Pincode. The lender always lists it in the form; the borrower may leave it empty (Required: false). Format: ^[1-9][0-9]{5}$'
                 endUse:
                   type:
                     required: MANDATORY
@@ -738,7 +739,7 @@ on_search:
               type: object
               owner: BPP
               usage: '--'
-              description: 'Personal details form (heading PERSONAL_INFORMATION), inline: mime_type none and typed fields in form.data. The borrower app shows it on its own screen and sends the values in select.'
+              description: 'Personal details form (heading PERSONAL_INFORMATION), inline: mime_type none and typed fields in form.data. Sent on the Personal Loan item; not on the Pre Qualifier (dedupe) item.'
           _description:
             required: MANDATORY
             type: array
@@ -757,7 +758,7 @@ on_search:
             type: string
             owner: BPP
             usage: DEDUPE | ONLINE | SEMI_ONLINE
-            description: A code that describes the mode of fulfillment.
+            description: 'Journey type: DEDUPE for the dedupe check, ONLINE for the single redirection journey, SEMI_ONLINE for the offline journey.'
           stops:
             id:
               required: MANDATORY
@@ -795,7 +796,7 @@ on_search:
               type: string
               owner: BPP
               usage: 1 | 2 | 3 | 4 | 5 | 6
-              description: ID of the previous step; the steps are chained by parent_stop_id.
+              description: 'ID of the previous step; the steps are chained by parent_stop_id. Sent on every step except the first.'
             _description:
               required: OPTIONAL
               type: array
@@ -832,7 +833,7 @@ on_search:
             type: string
             owner: BPP
             usage: BPP | CONSUMER
-            description: This field indicates who is the collector of payment. The BAP can set this value to 'bap' if it wants to collect the payment first and settle it to the BPP. If the BPP agrees to those terms, the BPP should not send the payment url. Alternatively, the BPP can set this field with the value 'bpp' if it wants the payment to be made directly.
+            description: 'Who collects the payment: BPP for the instalments, CONSUMER for the loan disbursal (the borrower receives it).'
           time:
             label:
               required: MANDATORY
@@ -951,14 +952,14 @@ on_search:
               required: MANDATORY
               type: string
               owner: BPP
-              usage: 'true'
+              usage: true | false
               description: Whether the lender uses an offline contract. true or false.
       _description:
         required: MANDATORY
         type: object
         owner: BPP
         usage: '--'
-        description: Describes the products or services offered by a BPP.
+        description: 'The lender''s personal loan catalog: provider, categories, the loan item with its forms, fulfillments, payments and tags.'
     _description:
       required: MANDATORY
       type: object
@@ -1040,7 +1041,7 @@ select:
           type: string
           owner: BAP
           usage: IND
-          description: Country code as per ISO 3166-1 and ISO 3166-2 format
+          description: Country code as per ISO 3166-1 alpha-3 (IND for India)
         _description:
           required: MANDATORY
           type: object
@@ -1196,7 +1197,7 @@ select:
                   description: 'Mobile number. Required by the form. Format: ^(?:\+91[\s-]?|91|0)?[6-9]\d{9}$'
               personalEmail:
                 value:
-                  required: MANDATORY
+                  required: OPTIONAL
                   type: string
                   owner: BAP
                   usage: john.doe@example.com
@@ -1209,7 +1210,7 @@ select:
                   description: 'Personal email. Optional in the form. Format: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
               officialEmail:
                 value:
-                  required: MANDATORY
+                  required: OPTIONAL
                   type: string
                   owner: BAP
                   usage: john.doe@acme.example
@@ -1248,20 +1249,20 @@ select:
                   description: 'Annual income in INR. Required by the form. Format: ^(?!0+(\.0+)?$)\d+(\.\d{1,2})?$'
               companyName:
                 value:
-                  required: MANDATORY
+                  required: OPTIONAL
                   type: string
                   owner: BAP
                   usage: Acme Technologies
-                  description: 'Value entered by the borrower. Company name. Optional in the form. Format: ^[A-Za-z0-9][A-Za-z0-9 &.,''()/-]*$'
+                  description: 'Value entered by the borrower. Company name. Required when employmentType is Salaried, otherwise optional. Format: ^[A-Za-z0-9][A-Za-z0-9 &.,''()/-]*$'
                 _description:
                   required: OPTIONAL
                   type: object
                   owner: BAP
                   usage: '--'
-                  description: 'Company name. Optional in the form. Format: ^[A-Za-z0-9][A-Za-z0-9 &.,''()/-]*$'
+                  description: 'Company name. Required when employmentType is Salaried, otherwise optional. Format: ^[A-Za-z0-9][A-Za-z0-9 &.,''()/-]*$'
               udyamNumber:
                 value:
-                  required: MANDATORY
+                  required: OPTIONAL
                   type: string
                   owner: BAP
                   usage: UDYAM-MH-01-0000001
@@ -1274,7 +1275,7 @@ select:
                   description: 'Udyam registration number. Optional in the form. Format: ^[a-zA-Z0-9-]+$'
               addressL1:
                 value:
-                  required: MANDATORY
+                  required: OPTIONAL
                   type: string
                   owner: BAP
                   usage: Flat No. 5, ABC Apartments
@@ -1287,7 +1288,7 @@ select:
                   description: 'Address line 1. Optional in the form. Format: ^[A-Za-z0-9\s,./#&''():-]+$'
               addressL2:
                 value:
-                  required: MANDATORY
+                  required: OPTIONAL
                   type: string
                   owner: BAP
                   usage: MG Road
@@ -1300,7 +1301,7 @@ select:
                   description: 'Address line 2. Optional in the form. Format: ^[A-Za-z0-9\s,./#&''():-]+$'
               city:
                 value:
-                  required: MANDATORY
+                  required: OPTIONAL
                   type: string
                   owner: BAP
                   usage: Mumbai
@@ -1313,7 +1314,7 @@ select:
                   description: 'City. Optional in the form. Format: ^[A-Za-z][A-Za-z .''-]*$'
               state:
                 value:
-                  required: MANDATORY
+                  required: OPTIONAL
                   type: string
                   owner: BAP
                   usage: Maharashtra
@@ -1326,7 +1327,7 @@ select:
                   description: 'State. Optional in the form. Format: ^[A-Za-z][A-Za-z .''-]*$'
               pincode:
                 value:
-                  required: MANDATORY
+                  required: OPTIONAL
                   type: string
                   owner: BAP
                   usage: '400001'
@@ -1393,7 +1394,7 @@ select:
               type: object
               owner: BAP
               usage: '--'
-              description: 'Describes the response to a form submission. Sent in: optional submission_id select. Not sent in: offer request, step-status select.'
+              description: 'Status and submission id of the borrower''s last journey form submission. Sent in: optional submission_id select. Not sent in: offer request, step-status select.'
           _description:
             required: OPTIONAL
             type: object
@@ -1405,7 +1406,7 @@ select:
           type: array
           owner: BAP
           usage: '--'
-          description: The items purchased / availed in this order
+          description: 'The loan item the borrower selects (ITEM_ID_PERSONAL_LOAN), with the form submission.'
       fulfillments:
         id:
           required: MANDATORY
@@ -1418,7 +1419,7 @@ select:
           type: string
           owner: BAP
           usage: DEDUPE | ONLINE | SEMI_ONLINE
-          description: DEDUPE in the dedupe select (PRE_QUALIFIER item); the loan fulfillment type in the select that asks for an offer. Not sent in the optional submission_id select.
+          description: 'Fulfillment type: DEDUPE in the dedupe select (PRE_QUALIFIER item); ONLINE (single redirection) or SEMI_ONLINE (offline journey) in the select that asks for an offer. Not sent in the optional submission_id select.'
         customer:
           person:
             dob:
@@ -1460,7 +1461,7 @@ select:
               usage: +91-9999999999
               description: Phone number of the borrower, for the dedupe check.
             email:
-              required: MANDATORY
+              required: OPTIONAL
               type: string
               owner: BAP
               usage: john.doe@example.com
@@ -1476,7 +1477,7 @@ select:
             type: object
             owner: BAP
             usage: '--'
-            description: 'Mandatory in the dedupe select (fulfillment type DEDUPE): the borrower''s PAN, date of birth and phone.'
+            description: 'The borrower''s PAN, date of birth and phone. Sent only in the dedupe select (fulfillment type DEDUPE).'
         _description:
           required: MANDATORY
           type: array
@@ -1488,7 +1489,7 @@ select:
         type: object
         owner: BAP
         usage: '--'
-        description: Describes a legal purchase order. It contains the complete details of the legal contract created between the buyer and the seller.
+        description: 'The loan order for the dedupe check, the offer request or a journey step: provider, item, fulfillments and the borrower''s form submission.'
     _description:
       required: MANDATORY
       type: object
@@ -1570,7 +1571,7 @@ on_select:
           type: string
           owner: BPP
           usage: IND
-          description: Country code as per ISO 3166-1 and ISO 3166-2 format
+          description: Country code as per ISO 3166-1 alpha-3 (IND for India)
         _description:
           required: MANDATORY
           type: object
@@ -1657,11 +1658,11 @@ on_select:
             description: Details of the lender giving the loan.
         tags:
           CONTACT_INFO:
-            required: MANDATORY
+            required: OPTIONAL
             type: array
             owner: BPP
             usage: '--'
-            description: Grievance redressal officer (GRO) and customer support contacts of the lender.
+            description: 'Grievance redressal officer (GRO) and customer support contacts of the lender. Sent in: offer and every later on_select. Not sent in: dedupe reply.'
             list:
               GRO_NAME:
                 required: MANDATORY
@@ -1700,11 +1701,11 @@ on_select:
                 usage: customer.care@icicibank.com
                 description: Customer support email for the borrower.
           LSP_INFO:
-            required: MANDATORY
+            required: OPTIONAL
             type: array
             owner: BPP
             usage: '--'
-            description: Lending service provider (LSP) acting as the recovery agent, authorised to approach the borrower.
+            description: 'Lending service provider (LSP) acting as the recovery agent, authorised to approach the borrower. Sent in: offer and every later on_select. Not sent in: dedupe reply.'
             list:
               LSP_NAME:
                 required: MANDATORY
@@ -1837,7 +1838,7 @@ on_select:
               type: string
               owner: BPP
               usage: SUCCESS | PENDING
-              description: Status of the lender's journey form. OFFLINE_PENDING while the offline step of the offline journey is open; SUCCESS when finished; REJECTED when a step failed.
+              description: 'Status of the lender''s journey form: PENDING while the journey is in progress; SUCCESS once the loan agreement is signed.'
             submission_id:
               required: OPTIONAL
               type: string
@@ -1849,7 +1850,7 @@ on_select:
               type: object
               owner: BPP
               usage: '--'
-              description: 'Describes the response to a form submission. Sent in: checklist reply, optional step-status reply. Not sent in: offer.'
+              description: 'Status and submission id of the borrower''s last journey form submission. Sent in: checklist reply, optional step-status reply. Not sent in: offer.'
           head:
             descriptor:
               name:
@@ -1863,7 +1864,7 @@ on_select:
                 type: string
                 owner: BPP
                 usage: JOURNEY_OFFLINE | SINGLE_REDIRECTION
-                description: 'Code of the form: PERSONAL_INFORMATION in select; SINGLE_REDIRECTION or JOURNEY_OFFLINE for the lender''s journey form in on_select.'
+                description: 'Code of the lender''s journey form: SINGLE_REDIRECTION (fulfillment ONLINE) or JOURNEY_OFFLINE (fulfillment SEMI_ONLINE).'
               _description:
                 required: MANDATORY
                 type: object
@@ -1887,14 +1888,14 @@ on_select:
             type: object
             owner: BPP
             usage: '--'
-            description: 'Sent with the offer: the link to the lender''s journey, heading SINGLE_REDIRECTION (fulfillment ONLINE) or JOURNEY_OFFLINE (fulfillment SEMI_ONLINE), mime_type application/html. There is no second select to pick an offer.'
+            description: 'The link to the lender''s journey, heading SINGLE_REDIRECTION (fulfillment ONLINE) or JOURNEY_OFFLINE (fulfillment SEMI_ONLINE). Sent in: offer and every later on_select. Not sent in: dedupe reply.'
         tags:
           LOAN_INFO:
-            required: MANDATORY
+            required: OPTIONAL
             type: array
             owner: BPP
             usage: '--'
-            description: 'Terms of the loan: interest rate, tenure, fees, EMIs and links.'
+            description: 'Terms of the loan: interest rate, tenure, fees, EMIs and links. Sent in: offer and every later on_select. Not sent in: dedupe reply.'
             list:
               INTEREST_RATE:
                 required: MANDATORY
@@ -1991,7 +1992,7 @@ on_select:
           type: array
           owner: BPP
           usage: '--'
-          description: The items purchased / availed in this order
+          description: 'The loan item: the offer details (LOAN_INFO tag, not on the dedupe reply), the journey form and the price.'
       fulfillments:
         id:
           required: MANDATORY
@@ -2004,7 +2005,7 @@ on_select:
           type: string
           owner: BPP
           usage: DEDUPE | SEMI_ONLINE | ONLINE
-          description: A code that describes the mode of fulfillment.
+          description: 'Journey type: DEDUPE on the dedupe reply, ONLINE for the single redirection journey, SEMI_ONLINE for the offline journey.'
         customer:
           person:
             dob:
@@ -2046,11 +2047,11 @@ on_select:
               usage: +91-9999999999
               description: Phone number of the borrower.
             email:
-              required: MANDATORY
+              required: OPTIONAL
               type: string
               owner: BPP
               usage: john.doe@example.com
-              description: Email of the borrower.
+              description: 'Email of the borrower, echoed in the dedupe reply. Not needed for the dedupe check, which uses PAN, date of birth and phone.'
             _description:
               required: MANDATORY
               type: object
@@ -2177,7 +2178,7 @@ on_select:
             type: string
             owner: BPP
             usage: PRINCIPAL_AMOUNT | INTEREST_AMOUNT | PROCESSING_FEE | OTHER_UPFRONT_CHARGES | INSURANCE_CHARGES | NET_DISBURSED_AMOUNT | OTHER_CHARGES
-            description: Component of the loan amount, for example PRINCIPAL_AMOUNT, INTEREST_AMOUNT, PROCESSING_FEE.
+            description: 'Component of the loan amount: PRINCIPAL_AMOUNT, INTEREST_AMOUNT, PROCESSING_FEE, OTHER_UPFRONT_CHARGES, INSURANCE_CHARGES, NET_DISBURSED_AMOUNT or OTHER_CHARGES.'
           price:
             value:
               required: MANDATORY
@@ -2220,7 +2221,7 @@ on_select:
         type: object
         owner: BPP
         usage: '--'
-        description: Describes a legal purchase order. It contains the complete details of the legal contract created between the buyer and the seller.
+        description: 'The lender''s reply order: provider, the loan item with the offer, quote, fulfillments and the journey form.'
     _description:
       required: OPTIONAL
       type: object
@@ -2321,7 +2322,7 @@ on_status:
           type: string
           owner: BPP
           usage: IND
-          description: Country code as per ISO 3166-1 and ISO 3166-2 format
+          description: Country code as per ISO 3166-1 alpha-3 (IND for India)
         _description:
           required: MANDATORY
           type: object
@@ -2512,7 +2513,7 @@ on_status:
             type: string
             owner: BPP
             usage: LOAN
-            description: 'Type of item: PRE_QUALIFIER on the dedupe reply, LOAN for the personal loan.'
+            description: 'Type of item: LOAN for the personal loan.'
           name:
             required: MANDATORY
             type: string
@@ -2576,25 +2577,25 @@ on_status:
               type: string
               owner: BPP
               usage: SUCCESS | OFFLINE_PENDING | REJECTED | PENDING
-              description: Status of the lender's journey form. OFFLINE_PENDING while the offline step of the offline journey is open; SUCCESS when finished; REJECTED when a step failed.
+              description: 'Status of the lender''s journey form: PENDING while the single redirection journey is in progress; OFFLINE_PENDING while the offline step of the offline journey is open; SUCCESS once the loan agreement is signed; REJECTED when a step failed.'
             submission_id:
               required: OPTIONAL
               type: string
               owner: BPP
               usage: F03_SUBMISSION_ID | F02_SUBMISSION_ID
-              description: Submission id of the form.
+              description: 'Submission id of the lender''s journey form. Sent once the loan agreement is signed and in every later on_status. Not sent during the journey or on a rejection.'
             _description:
               required: MANDATORY
               type: object
               owner: BPP
               usage: '--'
-              description: Describes the response to a form submission
+              description: 'Status and submission id of the borrower''s last journey form submission.'
           _description:
             required: MANDATORY
             type: object
             owner: BPP
             usage: '--'
-            description: Additional input required from the customer to purchase / avail this item.
+            description: 'The lender''s journey form: its steps (head) and the current form (form, form_response).'
         tags:
           LOAN_INFO:
             required: MANDATORY
@@ -2608,7 +2609,7 @@ on_status:
                 type: string
                 owner: BPP
                 usage: PL-LAN-0000123456
-                description: Loan account number the lender gives the loan at disbursal (on_confirm) and sends in every later call.
+                description: 'Loan account number the lender gives the loan at disbursal. Sent in on_status after disbursal (EMI updates). Not sent during the loan journey.'
               INTEREST_RATE:
                 required: MANDATORY
                 type: string
@@ -2704,7 +2705,7 @@ on_status:
           type: array
           owner: BPP
           usage: '--'
-          description: The items purchased / availed in this order
+          description: 'The loan item with the loan details (LOAN_INFO), the journey form and the price.'
       quote:
         id:
           required: MANDATORY
@@ -2737,7 +2738,7 @@ on_status:
             type: string
             owner: BPP
             usage: PRINCIPAL_AMOUNT | INTEREST_AMOUNT | PROCESSING_FEE | OTHER_UPFRONT_CHARGES | INSURANCE_CHARGES | NET_DISBURSED_AMOUNT | OTHER_CHARGES
-            description: Component of the loan amount, for example PRINCIPAL_AMOUNT, INTEREST_AMOUNT, PROCESSING_FEE.
+            description: 'Component of the loan amount: PRINCIPAL_AMOUNT, INTEREST_AMOUNT, PROCESSING_FEE, OTHER_UPFRONT_CHARGES, INSURANCE_CHARGES, NET_DISBURSED_AMOUNT or OTHER_CHARGES.'
           price:
             value:
               required: MANDATORY
@@ -2787,7 +2788,7 @@ on_status:
           type: string
           owner: BPP
           usage: ONLINE | SEMI_ONLINE
-          description: A code that describes the mode of fulfillment.
+          description: 'Journey type: ONLINE for the single redirection journey, SEMI_ONLINE for the offline journey.'
         customer:
           person:
             name:
@@ -2834,7 +2835,7 @@ on_status:
               type: string
               owner: BPP
               usage: DISBURSED | COMPLETED | SANCTIONED | INITIATED | REJECTED
-              description: Fulfillment state. ACCEPTED / REJECTED answer the dedupe check; INITIATED during the journey; SANCTIONED once the agreement is signed; DISBURSED in on_confirm; REJECTED when a step fails; COMPLETED after foreclosure.
+              description: 'Fulfillment state: INITIATED during the loan journey; SANCTIONED once the loan agreement is signed; DISBURSED after disbursal; COMPLETED once the loan is closed (last EMI paid or foreclosure paid); REJECTED when the application is rejected.'
             _description:
               required: MANDATORY
               type: object
@@ -2884,7 +2885,7 @@ on_status:
             type: string
             owner: BPP
             usage: 1 | 2 | 3 | 4 | 5 | 6
-            description: ID of the previous step; the steps are chained by parent_stop_id.
+            description: 'ID of the previous step; the steps are chained by parent_stop_id. Sent on every step except the first.'
           _description:
             required: MANDATORY
             type: array
@@ -2914,33 +2915,33 @@ on_status:
           required: MANDATORY
           type: string
           owner: BPP
-          usage: PAID | DELAYED | NOT-PAID
-          description: 'Status of the payment: PAID, NOT-PAID, DELAYED (missed EMI) or DEFERRED (EMIs closed by foreclosure).'
+          usage: PAID | NOT-PAID | DELAYED | DEFERRED
+          description: 'Status of the payment: PAID, NOT-PAID, DELAYED (missed EMI) or DEFERRED (covered by a foreclosure, part payment or missed EMI payment).'
         collected_by:
           required: OPTIONAL
           type: string
           owner: BPP
           usage: CONSUMER | BPP
-          description: 'This field indicates who is the collector of payment. The BAP can set this value to ''bap'' if it wants to collect the payment first and settle it to the BPP. If the BPP agrees to those terms, the BPP should not send the payment url. Alternatively, the BPP can set this field with the value ''bpp'' if it wants the payment to be made directly. Sent in: missed EMI update, EMI paid update.'
+          description: 'Who collects the payment: CONSUMER on the loan disbursal (the borrower receives it), BPP on a servicing payment (foreclosure, part payment, missed EMI). Not sent on instalments. Sent in: missed EMI update, EMI paid update.'
         params:
           bank_account_number:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: XXXXXXXX
-            description: 'Bank account number for this payment. Sent in: missed EMI update, EMI paid update.'
+            description: 'Bank account number the loan is disbursed to. Sent only on the loan disbursal payment (LOAN_DISBURSMENT).'
           bank_code:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: XXXXXXXX
-            description: 'IFSC code of the bank account. Sent in: missed EMI update, EMI paid update.'
+            description: 'IFSC code of the bank account the loan is disbursed to. Sent only on the loan disbursal payment (LOAN_DISBURSMENT).'
           transaction_id:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: c8cdc032-2f12-4389-bbf3-f285cd57506e | 5b7d9f1a-2c4e-4a6b-8d0f-1a3c5e7b9d01 | 5b7d9f1a-2c4e-4a6b-8d0f-1a3c5e7b9d02 | 5b7d9f1a-2c4e-4a6b-8d0f-1a3c5e7b9d03 | 5b7d9f1a-2c4e-4a6b-8d0f-1a3c5e7b9d04 | 5b7d9f1a-2c4e-4a6b-8d0f-1a3c5e7b9d05 | 5b7d9f1a-2c4e-4a6b-8d0f-1a3c5e7b9d06
-            description: 'The reference transaction ID associated with a payment activity. Sent in: missed EMI update, EMI paid update.'
+            description: 'Transaction reference of the payment. Sent once the payment is PAID.'
           amount:
             required: MANDATORY
             type: string
@@ -2965,13 +2966,13 @@ on_status:
             type: string
             owner: BPP
             usage: LOAN_DISBURSMENT | INSTALLMENT
-            description: 'Payment label: LOAN_DISBURSMENT, INSTALLMENT, FORECLOSURE, PRE_PART_PAYMENT or MISSED_EMI_PAYMENT.'
+            description: 'Payment label: LOAN_DISBURSMENT for the disbursal, INSTALLMENT for each EMI.'
           timestamp:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: 2026-08-04T16:00:03.443Z | 2026-09-05T09:30:00.000Z | 2026-10-05T09:30:00.000Z | 2026-11-05T09:30:00.000Z | 2026-12-05T09:30:00.000Z | 2027-01-05T09:30:00.000Z | 2027-02-05T09:30:00.000Z
-            description: 'Time at which this was recorded, in RFC3339 format. Sent in: missed EMI update, EMI paid update.'
+            description: 'Time the payment was made, in RFC3339 format. Sent once the payment is PAID.'
           range:
             start:
               required: MANDATORY
@@ -2990,7 +2991,7 @@ on_status:
               type: object
               owner: BPP
               usage: '--'
-              description: 'Time range. Sent in: missed EMI update, EMI paid update.'
+              description: 'Due period of the instalment. Sent on each instalment (INSTALLMENT).'
           _description:
             required: MANDATORY
             type: object
@@ -3003,7 +3004,7 @@ on_status:
             type: array
             owner: BPP
             usage: '--'
-            description: Bank account the loan is disbursed to.
+            description: 'Bank account the loan is disbursed to. Sent only on the loan disbursal payment (LOAN_DISBURSMENT).'
             list:
               ACCOUNT_TYPE:
                 required: MANDATORY
@@ -3022,7 +3023,7 @@ on_status:
             type: array
             owner: BPP
             usage: '--'
-            description: Breakup of the payment amount.
+            description: 'Breakup of the payment amount. Sent on each instalment; not on the loan disbursal.'
             list:
               PRINCIPAL_AMOUNT:
                 required: MANDATORY
@@ -3041,7 +3042,7 @@ on_status:
           type: array
           owner: BPP
           usage: '--'
-          description: 'The terms of settlement for this order. Sent in: missed EMI update, EMI paid update. Not sent in: journey step update, journey rejection.'
+          description: 'Payments of the loan: the disbursal (LOAN_DISBURSMENT), each instalment (INSTALLMENT) and any servicing payment (foreclosure, part payment, missed EMI). Sent in: missed EMI update, EMI paid update. Not sent in: journey step update, journey rejection.'
       cancellation_terms:
         fulfillment_state:
           descriptor:
@@ -3082,7 +3083,7 @@ on_status:
             type: string
             owner: BPP
             usage: text/html
-            description: indicates the nature and format of the document, file, or assortment of bytes. MIME types are defined and standardized in IETF's RFC 6838
+            description: 'Format of the terms page at url (text/html).'
           url:
             required: MANDATORY
             type: string
@@ -3094,7 +3095,7 @@ on_status:
             type: object
             owner: BPP
             usage: '--'
-            description: 'This object contains a url to a media file. Sent in: missed EMI update, EMI paid update.'
+            description: 'The lender''s terms and conditions page (mimetype and url) for this cancellation term. Sent in: missed EMI update, EMI paid update.'
         _description:
           required: OPTIONAL
           type: array
@@ -3132,7 +3133,7 @@ on_status:
           type: string
           owner: BPP
           usage: application/pdf
-          description: This field indicates the nature and format of the form received by querying the url. MIME types are defined and standardized in IETF's RFC 6838.
+          description: 'Format of the document at url, for example application/pdf.'
         url:
           required: MANDATORY
           type: string
@@ -3159,11 +3160,11 @@ on_status:
         description: 'Time the order was last updated, in RFC3339 format. Sent in: missed EMI update, EMI paid update. Not sent in: journey step update, journey rejection.'
       tags:
         BAP_TERMS:
-          required: MANDATORY
+          required: OPTIONAL
           type: array
           owner: BPP
           usage: '--'
-          description: Terms of the borrower app (BAP) for this transaction.
+          description: 'Terms of the borrower app (BAP) for this transaction. Sent in: on_status after disbursal (EMI updates). Not sent in: on_status during the loan journey.'
           list:
             STATIC_TERMS:
               required: MANDATORY
@@ -3175,14 +3176,14 @@ on_status:
               required: MANDATORY
               type: string
               owner: BPP
-              usage: 'true'
+              usage: true | false
               description: Whether the borrower app accepts an offline contract. true or false.
         BPP_TERMS:
-          required: MANDATORY
+          required: OPTIONAL
           type: array
           owner: BPP
           usage: '--'
-          description: Terms of the lender platform (BPP) for this transaction.
+          description: 'Terms of the lender platform (BPP) for this transaction. Sent in: on_status after disbursal (EMI updates). Not sent in: on_status during the loan journey.'
           list:
             STATIC_TERMS:
               required: MANDATORY
@@ -3194,14 +3195,14 @@ on_status:
               required: MANDATORY
               type: string
               owner: BPP
-              usage: 'true'
+              usage: true | false
               description: Whether the lender uses an offline contract. true or false.
       _description:
         required: MANDATORY
         type: object
         owner: BPP
         usage: '--'
-        description: Describes a legal purchase order. It contains the complete details of the legal contract created between the buyer and the seller.
+        description: 'The loan order with its current state: provider, item, quote, fulfillment state, payments and documents.'
     _description:
       required: MANDATORY
       type: object
@@ -3302,7 +3303,7 @@ on_confirm:
           type: string
           owner: BPP
           usage: IND
-          description: Country code as per ISO 3166-1 and ISO 3166-2 format
+          description: Country code as per ISO 3166-1 alpha-3 (IND for India)
         _description:
           required: MANDATORY
           type: object
@@ -3493,7 +3494,7 @@ on_confirm:
             type: string
             owner: BPP
             usage: LOAN
-            description: 'Type of item: PRE_QUALIFIER on the dedupe reply, LOAN for the personal loan.'
+            description: 'Type of item: LOAN for the personal loan.'
           name:
             required: MANDATORY
             type: string
@@ -3569,13 +3570,13 @@ on_confirm:
               type: object
               owner: BPP
               usage: '--'
-              description: Describes the response to a form submission
+              description: 'Status and submission id of the borrower''s last journey form submission.'
           _description:
             required: MANDATORY
             type: object
             owner: BPP
             usage: '--'
-            description: Additional input required from the customer to purchase / avail this item
+            description: 'The lender''s journey form: its steps (head) and the current form (form, form_response).'
         tags:
           LOAN_INFO:
             required: MANDATORY
@@ -3685,7 +3686,7 @@ on_confirm:
           type: array
           owner: BPP
           usage: '--'
-          description: The items purchased / availed in this order
+          description: 'The loan item with the loan details (LOAN_INFO), the journey form and the price.'
       quote:
         id:
           required: MANDATORY
@@ -3718,7 +3719,7 @@ on_confirm:
             type: string
             owner: BPP
             usage: PRINCIPAL_AMOUNT | INTEREST_AMOUNT | PROCESSING_FEE | OTHER_UPFRONT_CHARGES | INSURANCE_CHARGES | NET_DISBURSED_AMOUNT | OTHER_CHARGES
-            description: Component of the loan amount, for example PRINCIPAL_AMOUNT, INTEREST_AMOUNT, PROCESSING_FEE.
+            description: 'Component of the loan amount: PRINCIPAL_AMOUNT, INTEREST_AMOUNT, PROCESSING_FEE, OTHER_UPFRONT_CHARGES, INSURANCE_CHARGES, NET_DISBURSED_AMOUNT or OTHER_CHARGES.'
           price:
             value:
               required: MANDATORY
@@ -3768,7 +3769,7 @@ on_confirm:
           type: string
           owner: BPP
           usage: ONLINE | SEMI_ONLINE
-          description: A code that describes the mode of fulfillment.
+          description: 'Journey type: ONLINE for the single redirection journey, SEMI_ONLINE for the offline journey.'
         customer:
           person:
             name:
@@ -3815,7 +3816,7 @@ on_confirm:
               type: string
               owner: BPP
               usage: DISBURSED
-              description: DISBURSED. The lender sends on_confirm, unsolicited, only once the loan is disbursed. There is no BAP confirm.
+              description: 'Fulfillment state: DISBURSED, sent when the loan is disbursed.'
             _description:
               required: MANDATORY
               type: object
@@ -3865,7 +3866,7 @@ on_confirm:
             type: string
             owner: BPP
             usage: 1 | 2 | 3 | 4 | 5 | 6
-            description: ID of the previous step; the steps are chained by parent_stop_id.
+            description: 'ID of the previous step; the steps are chained by parent_stop_id. Sent on every step except the first.'
           _description:
             required: MANDATORY
             type: array
@@ -3896,40 +3897,40 @@ on_confirm:
           type: string
           owner: BPP
           usage: PAID | NOT-PAID
-          description: 'Status of the payment: PAID, NOT-PAID, DELAYED (missed EMI) or DEFERRED (EMIs closed by foreclosure).'
+          description: 'Status of the payment: PAID for the disbursal, NOT-PAID for each instalment.'
         collected_by:
           required: OPTIONAL
           type: string
           owner: BPP
           usage: CONSUMER | BPP
-          description: This field indicates who is the collector of payment. The BAP can set this value to 'bap' if it wants to collect the payment first and settle it to the BPP. If the BPP agrees to those terms, the BPP should not send the payment url. Alternatively, the BPP can set this field with the value 'bpp' if it wants the payment to be made directly.
+          description: 'Who collects the payment: CONSUMER on the loan disbursal (the borrower receives it), BPP on a servicing payment (foreclosure, part payment, missed EMI). Not sent on instalments.'
         params:
           bank_account_number:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: XXXXXXXX
-            description: Bank account number for this payment.
+            description: 'Bank account number the loan is disbursed to. Sent only on the loan disbursal payment (LOAN_DISBURSMENT).'
           bank_code:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: XXXXXXXX
-            description: IFSC code of the bank account.
+            description: 'IFSC code of the bank account the loan is disbursed to. Sent only on the loan disbursal payment (LOAN_DISBURSMENT).'
           transaction_id:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: 4761d9ca-9ff3-4727-a3d6-a17f88d7eb9d | c8cdc032-2f12-4389-bbf3-f285cd57506e
-            description: The reference transaction ID associated with a payment activity
+            description: 'Transaction reference of the payment. Sent once the payment is PAID.'
           amount:
-            required: MANDATORY
+            required: OPTIONAL
             type: string
             owner: BPP
             usage: 197700 | 41207.96 | 197500.00 | 34509.67 | 34509.69
             description: Amount of the payment in INR.
           currency:
-            required: MANDATORY
+            required: OPTIONAL
             type: string
             owner: BPP
             usage: INR
@@ -3946,13 +3947,13 @@ on_confirm:
             type: string
             owner: BPP
             usage: LOAN_DISBURSMENT | INSTALLMENT
-            description: 'Payment label: LOAN_DISBURSMENT, INSTALLMENT, FORECLOSURE, PRE_PART_PAYMENT or MISSED_EMI_PAYMENT.'
+            description: 'Payment label: LOAN_DISBURSMENT for the disbursal, INSTALLMENT for each EMI.'
           timestamp:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: 2026-08-05T16:00:03.443Z | 2026-08-04T16:00:03.443Z
-            description: Time at which this was recorded, in RFC3339 format.
+            description: 'Time the payment was made, in RFC3339 format. Sent once the payment is PAID.'
           range:
             start:
               required: MANDATORY
@@ -3971,7 +3972,7 @@ on_confirm:
               type: object
               owner: BPP
               usage: '--'
-              description: Time range.
+              description: 'Due period of the instalment. Sent on each instalment (INSTALLMENT).'
           _description:
             required: MANDATORY
             type: object
@@ -3984,7 +3985,7 @@ on_confirm:
             type: array
             owner: BPP
             usage: '--'
-            description: Bank account the loan is disbursed to.
+            description: 'Bank account the loan is disbursed to. Sent only on the loan disbursal payment (LOAN_DISBURSMENT).'
             list:
               ACCOUNT_TYPE:
                 required: MANDATORY
@@ -4003,7 +4004,7 @@ on_confirm:
             type: array
             owner: BPP
             usage: '--'
-            description: Breakup of the payment amount.
+            description: 'Breakup of the payment amount. Sent on each instalment; not on the loan disbursal.'
             list:
               PRINCIPAL_AMOUNT:
                 required: MANDATORY
@@ -4022,7 +4023,7 @@ on_confirm:
           type: array
           owner: BPP
           usage: '--'
-          description: The terms of settlement for this order
+          description: 'Payments of the loan: the disbursal (LOAN_DISBURSMENT) and every instalment (INSTALLMENT) of the loan.'
       cancellation_terms:
         fulfillment_state:
           descriptor:
@@ -4043,7 +4044,7 @@ on_confirm:
             type: object
             owner: BPP
             usage: '--'
-            description: The state of fulfillment during which this term is applicable.
+            description: 'Fulfillment state in which the cancellation fee applies (SANCTIONED or DISBURSED). Sent on a cancellation fee entry; not on the terms link entry.'
         cancellation_fee:
           percentage:
             required: MANDATORY
@@ -4056,14 +4057,14 @@ on_confirm:
             type: object
             owner: BPP
             usage: '--'
-            description: Fee charged for cancelling the loan in this state.
+            description: 'Fee for cancelling the loan in this state. Sent on a cancellation fee entry; not on the terms link entry.'
         external_ref:
           mimetype:
             required: MANDATORY
             type: string
             owner: BPP
             usage: text/html
-            description: indicates the nature and format of the document, file, or assortment of bytes. MIME types are defined and standardized in IETF's RFC 6838
+            description: 'Format of the terms page at url (text/html).'
           url:
             required: MANDATORY
             type: string
@@ -4075,7 +4076,7 @@ on_confirm:
             type: object
             owner: BPP
             usage: '--'
-            description: This object contains a url to a media file.
+            description: 'Link to the lender''s cancellation terms. Sent on its own entry, without a fulfillment state or fee.'
         _description:
           required: MANDATORY
           type: array
@@ -4113,7 +4114,7 @@ on_confirm:
           type: string
           owner: BPP
           usage: application/pdf
-          description: This field indicates the nature and format of the form received by querying the url. MIME types are defined and standardized in IETF's RFC 6838.
+          description: 'Format of the document at url, for example application/pdf.'
         url:
           required: MANDATORY
           type: string
@@ -4156,7 +4157,7 @@ on_confirm:
               required: MANDATORY
               type: string
               owner: BPP
-              usage: 'true'
+              usage: true | false
               description: Whether the borrower app accepts an offline contract. true or false.
         BPP_TERMS:
           required: MANDATORY
@@ -4175,14 +4176,14 @@ on_confirm:
               required: MANDATORY
               type: string
               owner: BPP
-              usage: 'true'
+              usage: true | false
               description: Whether the lender uses an offline contract. true or false.
       _description:
         required: MANDATORY
         type: object
         owner: BPP
         usage: '--'
-        description: Describes a legal purchase order. It contains the complete details of the legal contract created between the buyer and the seller.
+        description: 'The confirmed loan order: provider, item, quote, fulfillment, the disbursal and instalment payments, documents and cancellation terms.'
     _description:
       required: MANDATORY
       type: object
@@ -4264,7 +4265,7 @@ update:
           type: string
           owner: BAP
           usage: IND
-          description: Country code as per ISO 3166-1 and ISO 3166-2 format
+          description: Country code as per ISO 3166-1 alpha-3 (IND for India)
         _description:
           required: MANDATORY
           type: object
@@ -4302,7 +4303,7 @@ update:
       type: string
       owner: BAP
       usage: payments
-      description: 'Comma separated values of order objects being updated. For example: ```"update_target":"item,billing,fulfillment"```'
+      description: 'Set to payments for a Personal Loan servicing update.'
     order:
       id:
         required: MANDATORY
@@ -4317,7 +4318,7 @@ update:
             type: string
             owner: BAP
             usage: FORECLOSURE | MISSED_EMI_PAYMENT | PRE_PART_PAYMENT
-            description: 'Payment label: LOAN_DISBURSMENT, INSTALLMENT, FORECLOSURE, PRE_PART_PAYMENT or MISSED_EMI_PAYMENT.'
+            description: 'Servicing payment the borrower asks for: FORECLOSURE, PRE_PART_PAYMENT or MISSED_EMI_PAYMENT.'
           _description:
             required: MANDATORY
             type: object
@@ -4330,7 +4331,7 @@ update:
             type: string
             owner: BAP
             usage: '34509.67'
-            description: Amount of the payment in INR.
+            description: 'Amount to pay for a part payment, in INR. Sent only for PRE_PART_PAYMENT. The lender requires a positive whole multiple of INSTALLMENT_AMOUNT in the LOAN_INFO tag.'
           currency:
             required: MANDATORY
             type: string
@@ -4342,13 +4343,13 @@ update:
             type: object
             owner: BAP
             usage: '--'
-            description: Payment parameters.
+            description: 'Required for PRE_PART_PAYMENT with amount and currency. Omitted for FORECLOSURE and MISSED_EMI_PAYMENT.'
         _description:
           required: MANDATORY
           type: array
           owner: BAP
           usage: '--'
-          description: The terms of settlement for this order
+          description: 'The payment the borrower wants to make: label FORECLOSURE, PRE_PART_PAYMENT or MISSED_EMI_PAYMENT.'
       _description:
         required: MANDATORY
         type: object
@@ -4436,7 +4437,7 @@ on_update:
           type: string
           owner: BPP
           usage: IND
-          description: Country code as per ISO 3166-1 and ISO 3166-2 format
+          description: Country code as per ISO 3166-1 alpha-3 (IND for India)
         _description:
           required: MANDATORY
           type: object
@@ -4627,7 +4628,7 @@ on_update:
             type: string
             owner: BPP
             usage: LOAN
-            description: 'Type of item: PRE_QUALIFIER on the dedupe reply, LOAN for the personal loan.'
+            description: 'Type of item: LOAN for the personal loan.'
           name:
             required: MANDATORY
             type: string
@@ -4703,13 +4704,13 @@ on_update:
               type: object
               owner: BPP
               usage: '--'
-              description: Describes the response to a form submission
+              description: 'Status and submission id of the borrower''s last journey form submission.'
           _description:
-            required: MANDATORY
+            required: OPTIONAL
             type: object
             owner: BPP
             usage: '--'
-            description: Additional input required from the customer to purchase / avail this item
+            description: 'The lender''s journey form: its steps (head) and the current form (form, form_response).'
         tags:
           LOAN_INFO:
             required: MANDATORY
@@ -4819,7 +4820,7 @@ on_update:
           type: array
           owner: BPP
           usage: '--'
-          description: The items purchased / availed in this order
+          description: 'The loan item with the loan details (LOAN_INFO), the journey form and the price.'
       quote:
         id:
           required: MANDATORY
@@ -4845,20 +4846,20 @@ on_update:
             type: object
             owner: BPP
             usage: '--'
-            description: Total amount payable for the loan.
+            description: Updated total cost of the loan. The foreclosure example includes paid instalments, upfront charges and the foreclosure payment.
         breakup:
           title:
             required: MANDATORY
             type: string
             owner: BPP
-            usage: PRINCIPAL_AMOUNT | INTEREST_AMOUNT | PROCESSING_FEE | OTHER_UPFRONT_CHARGES | INSURANCE_CHARGES | NET_DISBURSED_AMOUNT | OTHER_CHARGES | OUTSTANDING_PRINCIPAL | OUTSTANDING_INTEREST | FORECLOSURE_CHARGES
-            description: Component of the loan amount, for example PRINCIPAL_AMOUNT, INTEREST_AMOUNT, PROCESSING_FEE.
+            usage: PRINCIPAL_AMOUNT | INTEREST_AMOUNT | PROCESSING_FEE | OTHER_UPFRONT_CHARGES | INSURANCE_CHARGES | NET_DISBURSED_AMOUNT | OTHER_CHARGES | OUTSTANDING_PRINCIPAL | OUTSTANDING_INTEREST | FORECLOSURE_CHARGES | PRE_PAYMENT_CHARGE | LATE_FEE_AMOUNT
+            description: 'Component of the loan amount: PRINCIPAL_AMOUNT, INTEREST_AMOUNT, PROCESSING_FEE, OTHER_UPFRONT_CHARGES, INSURANCE_CHARGES, NET_DISBURSED_AMOUNT, OTHER_CHARGES; for a servicing quote also OUTSTANDING_PRINCIPAL, OUTSTANDING_INTEREST, FORECLOSURE_CHARGES, PRE_PAYMENT_CHARGE or LATE_FEE_AMOUNT.'
           price:
             value:
               required: MANDATORY
               type: string
               owner: BPP
-              usage: 200000.00 | 4870.20 | 2000.00 | 0.00 | 500.00 | 197500.00 | 134655.56 | 1195.30 | 673.28 | 7058.04
+              usage: 200000.00 | 4870.20 | 2000.00 | 0.00 | 500.00 | 197500.00 | 134655.56 | 1195.30 | 673.28 | 7058.04 | 690.19
               description: Amount in INR, as a decimal string.
             currency:
               required: MANDATORY
@@ -4902,7 +4903,7 @@ on_update:
           type: string
           owner: BPP
           usage: ONLINE
-          description: A code that describes the mode of fulfillment.
+          description: 'Journey type: ONLINE for the single redirection journey, SEMI_ONLINE for the offline journey.'
         customer:
           person:
             name:
@@ -4949,7 +4950,7 @@ on_update:
               type: string
               owner: BPP
               usage: DISBURSED | COMPLETED
-              description: Fulfillment state. ACCEPTED / REJECTED answer the dedupe check; INITIATED during the journey; SANCTIONED once the agreement is signed; DISBURSED in on_confirm; REJECTED when a step fails; COMPLETED after foreclosure.
+              description: 'Fulfillment state: DISBURSED while the loan is being repaid; COMPLETED once the loan is closed by a foreclosure payment.'
             _description:
               required: MANDATORY
               type: object
@@ -4999,9 +5000,9 @@ on_update:
             type: string
             owner: BPP
             usage: 1 | 2 | 3 | 4 | 5 | 6
-            description: ID of the previous step; the steps are chained by parent_stop_id.
+            description: 'ID of the previous step; the steps are chained by parent_stop_id. Sent on every step except the first.'
           _description:
-            required: MANDATORY
+            required: OPTIONAL
             type: array
             owner: BPP
             usage: '--'
@@ -5030,40 +5031,40 @@ on_update:
           type: string
           owner: BPP
           usage: PAID | NOT-PAID | DEFERRED | DELAYED
-          description: 'Status of the payment: PAID, NOT-PAID, DELAYED (missed EMI) or DEFERRED (EMIs closed by foreclosure).'
+          description: 'Status of the payment: PAID, NOT-PAID, DELAYED (missed EMI) or DEFERRED (covered by a foreclosure, part payment or missed EMI payment).'
         collected_by:
           required: OPTIONAL
           type: string
           owner: BPP
           usage: CONSUMER | BPP
-          description: 'This field indicates who is the collector of payment. The BAP can set this value to ''bap'' if it wants to collect the payment first and settle it to the BPP. If the BPP agrees to those terms, the BPP should not send the payment url. Alternatively, the BPP can set this field with the value ''bpp'' if it wants the payment to be made directly. Sent in: servicing quote, servicing payment confirmation, payment completion failure.'
+          description: 'Who collects the payment: CONSUMER on the loan disbursal (the borrower receives it), BPP on a servicing payment (foreclosure, part payment, missed EMI). Not sent on instalments. Sent in: servicing quote, servicing payment confirmation, payment completion failure.'
         params:
           bank_account_number:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: XXXXXXXX
-            description: Bank account number for this payment.
+            description: 'Bank account number the loan is disbursed to. Sent only on the loan disbursal payment (LOAN_DISBURSMENT).'
           bank_code:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: XXXXXXXX
-            description: IFSC code of the bank account.
+            description: 'IFSC code of the bank account the loan is disbursed to. Sent only on the loan disbursal payment (LOAN_DISBURSMENT).'
           transaction_id:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: c8cdc032-2f12-4389-bbf3-f285cd57506e | 5b7d9f1a-2c4e-4a6b-8d0f-1a3c5e7b9d01 | 5b7d9f1a-2c4e-4a6b-8d0f-1a3c5e7b9d02 | 7c9e1a3b-5d7f-4b9c-8e0a-2b4d6f8a0c13 | 7c9e1a3b-5d7f-4b9c-8e0a-2b4d6f8a0c12 | 7c9e1a3b-5d7f-4b9c-8e0a-2b4d6f8a0c11
-            description: The reference transaction ID associated with a payment activity
+            description: 'Transaction reference of the payment. Sent once the payment is PAID.'
           amount:
-            required: MANDATORY
+            required: OPTIONAL
             type: string
             owner: BPP
             usage: 197500.00 | 136524.14 | 34509.67 | 34509.69 | 35199.86
-            description: Amount of the payment in INR.
+            description: Amount of this payment in INR. For FORECLOSURE, this is the payoff amount the borrower app displays.
           currency:
-            required: MANDATORY
+            required: OPTIONAL
             type: string
             owner: BPP
             usage: INR
@@ -5080,13 +5081,13 @@ on_update:
             type: string
             owner: BPP
             usage: LOAN_DISBURSMENT | FORECLOSURE | INSTALLMENT | MISSED_EMI_PAYMENT | PRE_PART_PAYMENT
-            description: 'Payment label: LOAN_DISBURSMENT, INSTALLMENT, FORECLOSURE, PRE_PART_PAYMENT or MISSED_EMI_PAYMENT.'
+            description: 'Payment label: LOAN_DISBURSMENT for the disbursal, INSTALLMENT for each EMI, or the servicing payment FORECLOSURE, PRE_PART_PAYMENT or MISSED_EMI_PAYMENT.'
           timestamp:
             required: OPTIONAL
             type: string
             owner: BPP
             usage: 2026-08-04T16:00:03.443Z | 2026-09-05T09:30:00.000Z | 2026-10-05T09:30:00.000Z | 2026-11-01T10:05:00.000Z | 2026-10-20T10:05:00.000Z | 2026-09-20T10:05:00.000Z
-            description: Time at which this was recorded, in RFC3339 format.
+            description: 'Time the payment was made, in RFC3339 format. Sent once the payment is PAID.'
           range:
             start:
               required: MANDATORY
@@ -5105,7 +5106,7 @@ on_update:
               type: object
               owner: BPP
               usage: '--'
-              description: Time range.
+              description: 'Due period of the instalment. Sent on each instalment (INSTALLMENT) and on a missed EMI payment.'
           _description:
             required: MANDATORY
             type: object
@@ -5118,7 +5119,7 @@ on_update:
             type: array
             owner: BPP
             usage: '--'
-            description: Bank account the loan is disbursed to.
+            description: 'Bank account the loan is disbursed to. Sent only on the loan disbursal payment (LOAN_DISBURSMENT).'
             list:
               ACCOUNT_TYPE:
                 required: MANDATORY
@@ -5137,7 +5138,7 @@ on_update:
             type: array
             owner: BPP
             usage: '--'
-            description: Breakup of the payment amount.
+            description: 'Breakup of the payment amount. Sent on each instalment and servicing payment; not on the loan disbursal.'
             list:
               PRINCIPAL_AMOUNT:
                 required: MANDATORY
@@ -5156,19 +5157,19 @@ on_update:
                 type: string
                 owner: BPP
                 usage: 673.28 INR
-                description: Foreclosure charges in the payment, with unit INR.
+                description: 'Foreclosure charge. Sent only on the FORECLOSURE payment.'
               LATE_FEE_AMOUNT:
                 required: OPTIONAL
                 type: string
                 owner: BPP
                 usage: 690.19 INR
-                description: Late fee for the missed EMI, with unit INR.
+                description: 'Late fee for the missed EMI. Sent only on the MISSED_EMI_PAYMENT payment.'
               PRE_PAYMENT_CHARGE:
                 required: OPTIONAL
                 type: string
                 owner: BPP
                 usage: 0.00 INR
-                description: Pre-payment charge on the part payment, with unit INR.
+                description: 'Charge for the part payment. Sent only on the PRE_PART_PAYMENT payment.'
         url:
           required: OPTIONAL
           type: string
@@ -5180,7 +5181,7 @@ on_update:
           type: array
           owner: BPP
           usage: '--'
-          description: The terms of settlement for this order
+          description: 'Payments of the loan: the disbursal (LOAN_DISBURSMENT), each instalment (INSTALLMENT) and any servicing payment (foreclosure, part payment, missed EMI).'
       cancellation_terms:
         fulfillment_state:
           descriptor:
@@ -5201,7 +5202,7 @@ on_update:
             type: object
             owner: BPP
             usage: '--'
-            description: The state of fulfillment during which this term is applicable.
+            description: 'Fulfillment state in which the cancellation fee applies (SANCTIONED or DISBURSED). Sent on a cancellation fee entry; not on the terms link entry.'
         cancellation_fee:
           percentage:
             required: MANDATORY
@@ -5214,14 +5215,14 @@ on_update:
             type: object
             owner: BPP
             usage: '--'
-            description: Fee charged for cancelling the loan in this state.
+            description: 'Fee for cancelling the loan in this state. Sent on a cancellation fee entry; not on the terms link entry.'
         external_ref:
           mimetype:
             required: MANDATORY
             type: string
             owner: BPP
             usage: text/html
-            description: indicates the nature and format of the document, file, or assortment of bytes. MIME types are defined and standardized in IETF's RFC 6838
+            description: 'Format of the terms page at url (text/html).'
           url:
             required: MANDATORY
             type: string
@@ -5233,7 +5234,7 @@ on_update:
             type: object
             owner: BPP
             usage: '--'
-            description: This object contains a url to a media file.
+            description: 'Link to the lender''s cancellation terms. Sent on its own entry, without a fulfillment state or fee.'
         _description:
           required: MANDATORY
           type: array
@@ -5271,7 +5272,7 @@ on_update:
           type: string
           owner: BPP
           usage: application/pdf
-          description: This field indicates the nature and format of the form received by querying the url. MIME types are defined and standardized in IETF's RFC 6838.
+          description: 'Format of the document at url, for example application/pdf.'
         url:
           required: MANDATORY
           type: string
@@ -5314,7 +5315,7 @@ on_update:
               required: MANDATORY
               type: string
               owner: BPP
-              usage: 'true'
+              usage: true | false
               description: Whether the borrower app accepts an offline contract. true or false.
         BPP_TERMS:
           required: MANDATORY
@@ -5333,14 +5334,14 @@ on_update:
               required: MANDATORY
               type: string
               owner: BPP
-              usage: 'true'
+              usage: true | false
               description: Whether the lender uses an offline contract. true or false.
       _description:
         required: MANDATORY
         type: object
         owner: BPP
         usage: '--'
-        description: Describes a legal purchase order. It contains the complete details of the legal contract created between the buyer and the seller.
+        description: 'The updated loan order: item, quote, fulfillment state, payments and documents after the change.'
     _description:
       required: OPTIONAL
       type: object
