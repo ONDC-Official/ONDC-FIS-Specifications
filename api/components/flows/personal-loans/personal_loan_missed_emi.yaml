@@ -1,12 +1,14 @@
 summary: Personal Loan - Missed EMI Payment
 details:
-  - description: The lender sends no message when an EMI is missed. The borrower asks to pay a missed EMI with payment label MISSED_EMI_PAYMENT. The lender replies with a quote and a payment link (the DELAYED EMI plus the late fee), then sends an unsolicited on_update once the payment is PAID; the DELAYED EMI is DEFERRED. The flow starts from the on_confirm the lender sends at disbursal in the Personal Loan - Single Redirection flow.
+  - description: When an EMI is missed, the lender sends an unsolicited on_status with the missed EMI DELAYED. The borrower asks to pay the missed EMI with payment label MISSED_EMI_PAYMENT. The lender replies with a quote and a payment link (the DELAYED EMI plus the late fee), then sends an unsolicited on_update once the payment is PAID; the DELAYED EMI is DEFERRED. The flow starts from the on_confirm the lender sends at disbursal in the Personal Loan - Single Redirection flow.
     mermaid: >-
       sequenceDiagram
         title Personal Loan Missed EMI Payment
         participant Borrower Platform (BAP)
         participant Lender Platform (BPP)
         Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+        Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+        Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
         Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
         Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
         Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
@@ -29,6 +31,8 @@ steps:
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             end
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
@@ -39,6 +43,31 @@ steps:
     example:
       value:
         $ref: "../../examples/personal-loans/on_confirm/on_confirm_request_disbursed_sr.yaml"
+  - summary: The borrower misses EMI 2. The lender sends an unsolicited on_status with EMI 2 DELAYED.
+    api: on_status
+    details:
+      - description: The borrower misses EMI 2. The lender sends an unsolicited on_status with EMI 2 DELAYED.
+        mermaid: >-
+          sequenceDiagram
+            title Personal Loan Missed EMI Payment
+            participant Borrower Platform (BAP)
+            participant Lender Platform (BPP)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            rect rgb(191, 223, 255)
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            end
+            Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+    reference: if any
+    example:
+      value:
+        $ref: "../../examples/personal-loans/on_status/on_status_request_emi_missed.yaml"
   - summary: The borrower asks to pay a missed EMI by sending the order ID with update_target payments and label MISSED_EMI_PAYMENT.
     api: update
     details:
@@ -49,6 +78,8 @@ steps:
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             rect rgb(191, 223, 255)
             Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
@@ -73,6 +104,8 @@ steps:
             participant Lender Platform (BPP)
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
             rect rgb(191, 223, 255)
@@ -95,6 +128,8 @@ steps:
             participant Borrower Platform (BAP)
             participant Lender Platform (BPP)
             Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
             Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
             Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
             Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
