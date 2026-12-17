@@ -47,7 +47,8 @@ forms or KFS documents. Phone placeholders must be replaced with valid contacts.
    NET_DISBURSED_AMOUNT are the actual INR amount, with final TERM on the item.
    Rejection instead uses order CANCELLED and fulfillment REJECTED, with a
    borrower-safe reason in state.descriptor.short_desc; it does not imply a
-   cancellation requested by the borrower. These terminal origination alternatives
+   cancellation requested by the borrower. Omit the rejected quote and disbursal
+   amounts from that callback. These terminal origination alternatives
    are mutually exclusive. Never report disbursal from confirmation or appraisal.
 
 Retain provider, product, offer, branch, fulfillment, transaction and order IDs

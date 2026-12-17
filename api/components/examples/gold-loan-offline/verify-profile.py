@@ -69,6 +69,9 @@ if __name__ == '__main__':
         order = docs[name]['message']['order']
         assert order['id'] == 'GOLD_ORDER_1' and order['status'] == status
         assert order['fulfillments'][0]['state']['descriptor']['code'] == state
+    rejected = docs['on-status-rejected']['message']['order']
+    assert 'quote' not in rejected and 'NET_DISBURSED_AMOUNT' not in json.dumps(rejected)
+    assert rejected['fulfillments'][0]['state']['descriptor']['short_desc']
     final = docs['on-status-disbursed']['message']['order']
     assert final['quote']['price'] == final['quote']['breakup'][0]['price']
     for path in [ROOT / 'index.yaml', ROOT.parent.parent / 'flows/gold-loan/offline-journey.yaml']:
