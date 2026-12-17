@@ -1,5 +1,5 @@
 // Rule for the "duplicate-anchors" check (described in tests/index.js).
-// Uses: lines, the file text split into lines. Comments are ignored.
+// Uses: lines, the file text split into lines. Comments and quoted text are ignored.
 // Returns: one error for each &anchor defined again after its first line, or [] if none.
 module.exports = function run({ lines }) {
   const errors = [];

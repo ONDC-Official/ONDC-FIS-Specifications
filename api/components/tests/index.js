@@ -31,7 +31,7 @@ const CHECKS = [
   {
     name: "duplicate-anchors",
     want: "Every *alias points to the data the author meant.",
-    checks: "No &anchor is defined twice in the same file. js-yaml silently keeps the last one, so an earlier *alias can get the wrong data.",
+    checks: "No &anchor is defined twice in the same file. js-yaml silently keeps the last one, so an earlier *alias can get the wrong data. Comments and quoted text are skipped.",
     run: require("./checks/duplicate-anchors"),
   },
   {
