@@ -11,9 +11,11 @@ forms or KFS documents. Phone placeholders must be replaced with valid contacts.
    returns a parent product and an application/json xinput form descriptor.
 2. The BAP obtains borrower consent and validates `form.data` against
    [the application schema](forms/gold-application.schema.json). Required fields
-   are fullName, mobileNumber, six-digit pincode and positive goldWeightGrams
-   (decimal grams, up to three decimal places). PAN and ISO dateOfBirth are
-   optional; their absence must not be interpreted as consent to fetch data.
+   are fullName, six-digit pincode and positive goldWeightGrams
+   (decimal grams, up to three decimal places), plus at least one of mobileNumber
+   or pan (`anyOf`, so both are allowed). ISO dateOfBirth is optional. The PAN
+   `ABCDE1234F` is a synthetic format example, not a verified identity. Absence of
+   optional identity fields must not be interpreted as consent to fetch data.
    This flow requires no Account Aggregator or bank statement upload.
 3. `search-offer` targets the chosen provider in the same transaction, submitting
    the JSON data directly as `{field: {value: string}}`, following the SL LAMF
@@ -76,8 +78,10 @@ compatibility with every previous Gold Loan deployment.
 
 The layout follows `flows/lamf/single_redirection.yaml` and its linked SL examples.
 Earlier Gold Loan examples were inspected at `draft-FIS12-2.0.3` (offline on_status
-examples and gold-loan flows) and `draft-FIS12-2.0.2` (gold-loan flow and select
-examples). Their `ONDC:FIS12` domain is intentionally not copied into this SL
+examples and gold-loan flows) and `release-FIS12-2.0.2` (`gold-load-without-acc-agg.yaml` and its
+no-AA status examples), alongside the 2.0.2 draft select examples. The released
+no-AA example still uses hosted KYC/banking forms; this proposed profile moves
+those checks offline rather than copying that flow unchanged. Their `ONDC:FIS12` domain is intentionally not copied into this SL
 branch. These sources are comparative, not evidence that their AA requirements
 apply to the proposed no-AA profile.
 

@@ -13,6 +13,7 @@ def load(name):
 def validate(data):
     schema = json.loads((ROOT / 'forms/gold-application.schema.json').read_text())
     assert set(schema['required']) <= set(data)
+    assert any(set(option['required']) <= set(data) for option in schema['anyOf'])
     assert set(data) <= set(schema['properties'])
     for key, wrapped in data.items():
         assert set(wrapped) == {'value'}
@@ -28,6 +29,14 @@ def validate(data):
 if __name__ == '__main__':
     data = load('search-offer')['message']['intent']['provider']['items'][0]['xinput']['form']['data']
     validate(data)
+    validate({k: v for k, v in data.items() if k != 'mobileNumber'})
+    validate({k: v for k, v in data.items() if k != 'pan'})
+    try:
+        validate({k: v for k, v in data.items() if k not in {'pan', 'mobileNumber'}})
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('accepted application without mobileNumber or pan')
     validate(dict(data, pan={'value': 'ABCDE1234F'}, dateOfBirth={'value': '1990-01-01'}))
     for field, value in [('pincode', '000000'), ('goldWeightGrams', '0'), ('goldWeightGrams', '-1'), ('goldWeightGrams', '1.0001'), ('mobileNumber', 'abc'), ('dateOfBirth', '1990-02-30')]:
         invalid = copy.deepcopy(data)
