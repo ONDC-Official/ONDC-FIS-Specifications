@@ -40,6 +40,12 @@ const CHECKS = [
     checks: "Each used example (reachable from index.yaml through $ref) with a context has context.domain ONDC:FIS12:PL and context.version 2.3.0. Old examples that no index uses are not checked.",
     run: require("./checks/context-domain-version"),
   },
+  {
+    name: "pl-servicing",
+    want: "Published personal-loan servicing flows show valid part-payment and foreclosure amounts.",
+    checks: "Part payments are positive INR amounts and whole EMI multiples when the disbursal is available. Foreclosure payments in INR reconcile with their payment breakup when present.",
+    run: require("./checks/pl-servicing"),
+  },
 ];
 
 // Lists every .yaml / .yml file under dir, going into sub-folders.

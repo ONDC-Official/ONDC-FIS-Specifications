@@ -125,6 +125,13 @@ After the `on_confirm` at disbursal, every step stays `COMPLETED`. The lender re
 - An unsolicited `on_status` every time an EMI is paid. It sends the full order, and the only change is the paid instalment moving from `NOT-PAID` to `PAID`.
 - An unsolicited `on_status` when an EMI is missed. It sends the full order, and the only change is the missed instalment moving from `NOT-PAID` to `DELAYED`.
 - For foreclosure, part payment and a missed EMI, the borrower app sends `update` (`update_target` `payments`, with the payment label). The lender replies in `on_update` with the quote and a payment link, then sends an unsolicited `on_update` once the payment is `PAID`.
+- For part payment, the borrower app sends the INR amount in `payments[].params.amount`. Before issuing a quote, the lender checks that the amount is a positive whole multiple of the order's `INSTALLMENT_AMOUNT` in the `LOAN_INFO` tag. The lender rejects an invalid amount before creating a quote or payment link. For an instalment of INR 34,509.67, INR 34,509.67 and INR 69,019.34 are valid multiples. INR 34,509.68 fails validation. Each instalment covered by a successful part payment becomes `DEFERRED`.
+
+### Foreclosure Quote
+
+The borrower app displays the amount due from `payments[].params.amount` on the entry labelled `FORECLOSURE`. The lender calculates this amount when it quotes the payoff. The payoff reflects the remaining principal after posted repayments (`OUTSTANDING_PRINCIPAL`), the interest outstanding at the quote date (`OUTSTANDING_INTEREST`), and applicable charges or adjustments. When the foreclosure payment lists a `BREAKUP`, its components add up to that payment amount.
+
+In the foreclosure example, `items[].price.value` carries the original loan price of INR 209,558.04. The revised `quote.price.value` drops to INR 208,043.48 because early closure removes INR 2,187.84 in future interest and adds a foreclosure charge of INR 673.28. The revised total accounts for two paid EMIs (INR 69,019.34), upfront processing and insurance charges (INR 2,500.00), and the foreclosure payment (INR 136,524.14). The foreclosure payment comprises INR 134,655.56 in principal, INR 1,195.30 in interest and INR 673.28 in charges.
 
 ### Servicing Failures
 
