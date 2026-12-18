@@ -20,9 +20,10 @@ node app.js     # checks, then the build
 |---|---|---|---|
 | `yaml-parse` | Every spec file loads, so the build, the Tunnel validator and Workbench can read it. | Each file parses with js-yaml. Syntax errors and duplicate keys fail. | All |
 | `no-tabs` | Files load in every YAML parser, not only js-yaml. | No line has a tab character. Stricter parsers (for example PyYAML) reject tabs. | All |
-| `duplicate-anchors` | Every `*alias` points to the data the author meant. | No `&anchor` is defined twice in one file. js-yaml silently keeps the last one. | All |
+| `duplicate-anchors` | Every `*alias` points to the data the author meant. | No `&anchor` is defined twice in one file. js-yaml silently keeps the last one. Comments and quoted text (for example a regex with `&.`) are not anchors. | All |
 | `context-domain-version` | Every published example is a Personal Loan 2.3.0 message. | Each example with a `context` has `context.domain` `ONDC:FIS12:PL` and `context.version` `2.3.0`. | Used files only |
 | `pl-servicing` | Published personal-loan servicing flows show valid payment amounts. | Part payments are positive INR amounts and whole EMI multiples when the matching disbursal is available. Foreclosure amounts in INR are non-negative and match the sum of the payment breakup when present. | Used flow files only |
+| `pl-required-attributes` | Published examples satisfy the shared mandatory field rules for their action. | Checks required fields and tags, plus documented requirements for dedupe, offer replies, disbursal and servicing callbacks. | Used PL examples and flows |
 
 "Used files" are the files reachable from `index.yaml` through `$ref`. Old examples that no index points to are not checked for domain and version.
 

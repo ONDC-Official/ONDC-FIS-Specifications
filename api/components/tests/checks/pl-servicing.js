@@ -1,6 +1,4 @@
-const fs = require("fs");
-const path = require("path");
-const yaml = require("js-yaml");
+const loadExample = require("../load-flow-example");
 
 function toPaise(value, field) {
   const match = typeof value === "string" && /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(value);
@@ -39,8 +37,12 @@ function validateForeclosure(payment) {
   if (payment.params.currency !== "INR" || payoff < 0n) {
     throw new Error("Foreclosure payment amount must be non-negative and in INR.");
   }
-  const components = payment.tags?.find((tag) => tag.descriptor?.code === "BREAKUP")?.list;
-  if (!components?.length) return;
+  const breakupTag = payment.tags?.find((tag) => tag.descriptor?.code === "BREAKUP");
+  if (!breakupTag) return;
+  const components = breakupTag.list;
+  if (!Array.isArray(components) || components.length === 0) {
+    throw new Error("Foreclosure payment BREAKUP tag must contain at least one amount.");
+  }
 
   // The payment's breakup identifies what is payable now. Order and quote
   // totals can include amounts outside that payment and use other pricing rules.
@@ -51,20 +53,6 @@ function validateForeclosure(payment) {
   if (payoff !== expectedPayoff) {
     throw new Error("Foreclosure payment amount must equal its payment breakup total.");
   }
-}
-
-// Flow steps can embed an example or reference a YAML file relative to the flow.
-function loadExample(value, file) {
-  if (!value?.$ref) return value;
-
-  const [target, fragment] = value.$ref.split("#");
-  const exampleFile = target ? path.resolve(path.dirname(file), target) : file;
-  const example = yaml.load(fs.readFileSync(exampleFile, "utf8"));
-  if (!fragment) return example;
-
-  return decodeURIComponent(fragment).slice(1).split("/").reduce((node, key) => {
-    return node?.[key.replace(/~1/g, "/").replace(/~0/g, "~")];
-  }, example);
 }
 
 module.exports = function run({ file, doc, used, config }) {

@@ -31,7 +31,7 @@ const CHECKS = [
   {
     name: "duplicate-anchors",
     want: "Every *alias points to the data the author meant.",
-    checks: "No &anchor is defined twice in the same file. js-yaml silently keeps the last one, so an earlier *alias can get the wrong data.",
+    checks: "No &anchor is defined twice in the same file. js-yaml silently keeps the last one, so an earlier *alias can get the wrong data. Comments and quoted text are skipped.",
     run: require("./checks/duplicate-anchors"),
   },
   {
@@ -45,6 +45,12 @@ const CHECKS = [
     want: "Published personal-loan servicing flows show valid part-payment and foreclosure amounts.",
     checks: "Part payments are positive INR amounts and whole EMI multiples when the disbursal is available. Foreclosure payments in INR reconcile with their payment breakup when present.",
     run: require("./checks/pl-servicing"),
+  },
+  {
+    name: "pl-required-attributes",
+    want: "Published personal-loan examples include the mandatory fields and tags for each action.",
+    checks: "Checks mandatory fields and tags, plus documented requirements for dedupe, offer replies, disbursal and servicing callbacks.",
+    run: require("./checks/pl-required-attributes"),
   },
 ];
 

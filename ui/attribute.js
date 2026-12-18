@@ -54,28 +54,21 @@ function addAttributeSets(option) {
 }
 
 function flattenObject(obj, prefix = "", result = {},requiredAttr) {
-  if ("required" in obj) {
-    if(requiredAttr===undefined || requiredAttr.includes(prefix)){
-    var table = document.getElementById("tableset");
-    const newRow = document.createElement("tr");
-    newRow.classList.add("test");
-    newRow.style.wordBreak = "break-all";
-    const cell1 = document.createElement("td");
-    const cell2 = document.createElement("td");
-    const cell3 = document.createElement("td");
-    const cell4 = document.createElement("td");
+  // A rule has a string "required"; an example field named "required" (xinput.required) is a child rule.
+  if (typeof obj["required"] === "string") {
+    if (requiredAttr === undefined || requiredAttr.includes(prefix)) {
+      const table = document.getElementById("tableset");
+      const row = document.createElement("tr");
+      row.classList.add("test");
+      row.style.wordBreak = "break-all";
 
-    cell1.textContent = prefix;
-    cell2.textContent = obj["required"];
-    cell3.textContent = obj["usage"];
-    cell4.textContent = obj["description"];
-
-    newRow.appendChild(cell1);
-    newRow.appendChild(cell2);
-    newRow.appendChild(cell3);
-    newRow.appendChild(cell4);
-
-    table.appendChild(newRow);
+      const values = [prefix, obj.required, obj.usage, obj.owner, obj.type, obj.description];
+      for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "";
+        row.appendChild(cell);
+      }
+      table.appendChild(row);
     }
     return;
   }
