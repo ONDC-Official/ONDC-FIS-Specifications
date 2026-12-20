@@ -69,9 +69,9 @@ sudo npm install -g swagger-cli
 
 ## Personal Loan field rules
 
-The Attributes tab shows one field rule set per action. `MANDATORY` fields are required whenever their parent object is sent. Requirements specific to a scenario, such as the dedupe PAN block or the offer redirect URL, are documented on the relevant field. The shared rule format does not encode scenario conditions.
+The Attributes tab shows one field rule set per action. `MANDATORY` fields are required of every Personal Loan application whenever their parent object is sent, and their description says why. Requirements specific to a scenario, such as the dedupe PAN block or the offer redirect URL, are documented on the relevant field. The shared rule format does not encode scenario conditions.
 
-`owner` follows the field-level convention used by the other ONDC lending specs. Shared context fields such as `transaction_id` are labelled `BAP`, and `bpp_id` and `bpp_uri` are labelled `BPP`. A lender still generates a fresh `message_id` for an unsolicited callback. `usage` shows representative values. The schema and protocol enums define allowed values.
+`owner` is the participant that creates the value. `transaction_id` is `BAP`, `bpp_id` and `bpp_uri` are `BPP`, and ids issued by the lender stay `BPP` when the borrower app sends them back. Borrower details stay `BAP` when the lender sends them back. A lender still generates a fresh `message_id` for an unsolicited callback. `usage` shows representative values. The schema and protocol enums define allowed values.
 
 ## Check the spec files
 
