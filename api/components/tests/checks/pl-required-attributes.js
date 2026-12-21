@@ -161,6 +161,11 @@ function checkScenario(doc, errors) {
     }
   }
 
+  if (action === "on_select" && order.quote &&
+      !(order.provider?.tags ?? []).some((tag) => tag?.descriptor?.code === "LSP_INFO")) {
+    errors.push("An offer reply requires LSP_INFO");
+  }
+
   if (action === "on_confirm") {
     const documents = new Set((order.documents ?? []).map((document) => document.descriptor?.code));
     for (const type of ["LOAN_AGREEMENT", "LOAN_CANCELLATION"]) {
