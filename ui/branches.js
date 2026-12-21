@@ -78,6 +78,12 @@ const BRANCHES = [
     status: "DRAFT",
   },
   {
+    code: "draft-FIS12-2.3.0-PL",
+    name: "Personal Loan",
+    short_desc: "Baseline for PL",
+    status: "DRAFT",
+  },
+  {
     code: "draft-FIS12-2.3.0-SL",
     name: "Secured Loans",
     short_desc: "Baseline for LAMF",
