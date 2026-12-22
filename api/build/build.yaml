@@ -2934,31 +2934,31 @@ x-enum:
             state:
               descriptor:
                 code:
-                  - &ref_6
+                  - &ref_9
                     code: INITIATED
                     description: When loan gets initiated by lender
                     reference: <PR/Issue/Discussion Links md format text
-                  - &ref_7
+                  - &ref_10
                     code: SANCTIONED
                     description: Loan sanction is the approval of the loan by lender
                     reference: <PR/Issue/Discussion Links md format text
-                  - &ref_8
+                  - &ref_6
                     code: DISBURSED
                     description: >-
                       When the lender delivers the amount to the borrower after
                       verification and approval
                     reference: <PR/Issue/Discussion Links md format text
-                  - &ref_9
+                  - &ref_11
                     code: PENDING
                     description: When the loan is in pending state
                     reference: <PR/Issue/Discussion Links md format text
-                  - &ref_10
+                  - &ref_12
                     code: REJECTED
                     description: >-
                       The lender is not willing to proceed with the lead based
                       on the pre-qualification criteria.
                     reference: <PR/Issue/Discussion Links md format text
-                  - &ref_11
+                  - &ref_13
                     code: COMPLETED
                     description: When the overall process for loan gets over
                     reference: <PR/Issue/Discussion Links md format text
@@ -2970,7 +2970,7 @@ x-enum:
                       The lender has evaluated the preliminary information and
                       is willing to accept the lead for further processing.
                     reference: <PR/Issue/Discussion Links md format text
-            type:
+            type: &ref_7
               - code: ONLINE
                 description: Describes the fulfillments type for loan item.
                 reference: <PR/Issue/Discussion Links md format text
@@ -2980,7 +2980,7 @@ x-enum:
               - code: DEDUPE
                 description: Describes the fulfillments type for item.
                 reference: <PR/Issue/Discussion Links md format text
-            stops:
+            stops: &ref_8
               type:
                 - code: PERSONAL_INFORMATION
                   description: >-
@@ -3136,7 +3136,7 @@ x-enum:
                       journey)
                     reference: <PR/Issue/Discussion Links md format text>
               headings: []
-        quote: &ref_12
+        quote: &ref_14
           breakup:
             title:
               - code: PROCESSING_FEE
@@ -3192,18 +3192,18 @@ x-enum:
                   INR. Used in the foreclosure quote
                 reference: <PR/Issue/Discussion Links md format text>
         fulfillments: *ref_5
-  on_confirm: &ref_13
+  on_confirm:
     context: *ref_0
     message:
       order:
-        status:
+        status: &ref_15
           - code: ACTIVE
             description: The loan is disbursed and active
             reference: <PR/Issue/Discussion Links md format text>
           - code: COMPLETED
             description: The loan is closed, after the last EMI or a foreclosure is paid
             reference: <PR/Issue/Discussion Links md format text>
-        items:
+        items: &ref_16
           descriptor: *ref_2
           xinput:
             form_response: *ref_3
@@ -3218,7 +3218,7 @@ x-enum:
                 - code: KYC
                   description: Describes form heading.
                   reference: <PR/Issue/Discussion Links md format text
-        payments: &ref_14
+        payments: &ref_17
           type:
             - code: ON_ORDER
               description: Payment happens on order placement
@@ -3279,8 +3279,14 @@ x-enum:
               - code: LOAN_DISBURSMENT
                 description: Describes, the payment label
                 reference: <PR/Issue/Discussion Links md format text
-        fulfillments: *ref_5
-        documents:
+        fulfillments:
+          state:
+            descriptor:
+              code:
+                - *ref_6
+          type: *ref_7
+          stops: *ref_8
+        documents: &ref_18
           descriptor:
             code:
               - code: LOAN_AGREEMENT
@@ -3291,18 +3297,28 @@ x-enum:
                   Loan cancellation terms document, sent in on_confirm at
                   disbursal
                 reference: <PR/Issue/Discussion Links md format text>
-        cancellation_terms:
+        cancellation_terms: &ref_19
           fulfillment_state:
             descriptor:
               code:
-                - *ref_6
-                - *ref_7
-                - *ref_8
                 - *ref_9
                 - *ref_10
+                - *ref_6
                 - *ref_11
-        quote: *ref_12
-  on_status: *ref_13
+                - *ref_12
+                - *ref_13
+        quote: *ref_14
+  on_status: &ref_20
+    context: *ref_0
+    message:
+      order:
+        status: *ref_15
+        items: *ref_16
+        payments: *ref_17
+        fulfillments: *ref_5
+        documents: *ref_18
+        cancellation_terms: *ref_19
+        quote: *ref_14
   update:
     context: *ref_0
     message:
@@ -3313,15 +3329,15 @@ x-enum:
             or missed EMI payment)
           reference: <PR/Issue/Discussion Links md format text>
       order:
-        payments: *ref_14
+        payments: *ref_17
         fulfillments: *ref_5
-  on_update: *ref_13
+  on_update: *ref_20
 x-tags:
   search:
     message:
       intent:
         tags:
-          - &ref_18
+          - &ref_24
             code: BAP_TERMS
             description: Terms of the borrower app (BAP) for this transaction.
             reference: <PR/Issue/Discussion Links md format text>
@@ -3336,7 +3352,7 @@ x-tags:
     message:
       catalog:
         providers:
-          items: &ref_15
+          items: &ref_21
             tags:
               - code: LOAN_INFO
                 description: >-
@@ -3468,7 +3484,7 @@ x-tags:
                       Not used in Personal Loan. The offer is valid for
                       quote.ttl
                     reference: <PR/Issue/Discussion Links md format text>
-          tags: &ref_16
+          tags: &ref_22
             - code: CONTACT_INFO
               description: >-
                 Grievance redressal officer (GRO) and customer support contacts
@@ -3528,7 +3544,7 @@ x-tags:
                     approach borrower
                   reference: <PR/Issue/Discussion Links md format text>
         tags:
-          - &ref_19
+          - &ref_25
             code: BPP_TERMS
             description: Terms of the lender platform (BPP) for this transaction.
             reference: <PR/Issue/Discussion Links md format text>
@@ -3542,14 +3558,14 @@ x-tags:
   select:
     message:
       order:
-        items: *ref_15
+        items: *ref_21
   on_select:
     message:
       order:
-        items: *ref_15
-        provider: &ref_17
-          tags: *ref_16
-  on_confirm: &ref_20
+        items: *ref_21
+        provider: &ref_23
+          tags: *ref_22
+  on_confirm: &ref_26
     message:
       order:
         payments:
@@ -3610,13 +3626,13 @@ x-tags:
                 - code: ACCOUNT_TYPE
                   description: Describes the account type
                   reference: <PR/Issue/Discussion Links md format text>
-        items: *ref_15
-        provider: *ref_17
+        items: *ref_21
+        provider: *ref_23
         tags:
-          - *ref_18
-          - *ref_19
-  on_status: *ref_20
-  on_update: *ref_20
+          - *ref_24
+          - *ref_25
+  on_status: *ref_26
+  on_update: *ref_26
 x-flows:
   - summary: Personal Loan Search
     details:
@@ -3661,7 +3677,7 @@ x-flows:
                 Tunnel->>Lender Platform(BPP): ACK
         reference: if any
         example:
-          value: &ref_31
+          value: &ref_37
             context:
               domain: ONDC:FIS12:PL
               action: search
@@ -3719,7 +3735,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_32
+          value: &ref_38
             context:
               domain: ONDC:FIS12:PL
               action: on_search
@@ -4082,7 +4098,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_21
+          value: &ref_27
             context:
               domain: ONDC:FIS12:PL
               action: select
@@ -4141,7 +4157,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_22
+          value: &ref_28
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -4243,7 +4259,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: >-
           The lender rejects the dedupe check with reason code 80248 (Duplicate
           lead).
@@ -4270,7 +4286,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_36
+          value: &ref_42
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -4392,7 +4408,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: The lender accepts the dedupe check (fulfillment state ACCEPTED).
         api: on_select
         details:
@@ -4423,7 +4439,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower submits the personal information form from on_search in
           select and asks for a loan offer.
@@ -4458,7 +4474,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_23
+          value: &ref_29
             context:
               domain: ONDC:FIS12:PL
               action: select
@@ -4561,7 +4577,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_37
+          value: &ref_43
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -4648,7 +4664,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: The lender accepts the dedupe check (fulfillment state ACCEPTED).
         api: on_select
         details:
@@ -4679,7 +4695,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower submits the personal information form from on_search in
           select and asks for a loan offer.
@@ -4714,7 +4730,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_23
+          value: *ref_29
       - summary: The lender returns no offer, with error code 80225 (Pincode Issue).
         api: on_select
         details:
@@ -4747,7 +4763,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_38
+          value: &ref_44
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -4834,7 +4850,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: The lender accepts the dedupe check (fulfillment state ACCEPTED).
         api: on_select
         details:
@@ -4865,7 +4881,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower submits the personal information form from on_search in
           select and asks for a loan offer.
@@ -4900,7 +4916,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_23
+          value: *ref_29
       - summary: The lender returns no offer, with error code 80227 (Limits).
         api: on_select
         details:
@@ -4931,7 +4947,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_39
+          value: &ref_45
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -5018,7 +5034,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: The lender accepts the dedupe check (fulfillment state ACCEPTED).
         api: on_select
         details:
@@ -5049,7 +5065,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower submits the personal information form from on_search in
           select and asks for a loan offer.
@@ -5084,7 +5100,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_23
+          value: *ref_29
       - summary: >-
           The lender returns no offer, with error code 80246 (Lender Policy
           Rejection).
@@ -5119,7 +5135,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_40
+          value: &ref_46
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -5210,7 +5226,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: >-
           The lender accepts the lead (fulfillment state ACCEPTED). If it
           rejects the lead, the journey stops here (see Personal Loan - Dedupe
@@ -5234,7 +5250,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower app shows the lender's personal details form on its own
           screen and sends the values in select to ask for an offer.
@@ -5256,7 +5272,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_23
+          value: *ref_29
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (SINGLE_REDIRECTION xinput, mime_type application/html). There
@@ -5280,7 +5296,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_24
+          value: &ref_30
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -5601,7 +5617,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_45
+          value: &ref_51
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -5870,7 +5886,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_46
+          value: &ref_52
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -6145,7 +6161,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_33
+          value: &ref_39
             context:
               domain: ONDC:FIS12:PL
               action: select
@@ -6195,7 +6211,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_41
+          value: &ref_47
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -6464,7 +6480,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_47
+          value: &ref_53
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -6733,7 +6749,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_48
+          value: &ref_54
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -7002,7 +7018,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_49
+          value: &ref_55
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -7276,7 +7292,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_34
+          value: &ref_40
             context:
               domain: ONDC:FIS12:PL
               action: select
@@ -7325,7 +7341,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_42
+          value: &ref_48
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -7603,7 +7619,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_27
+          value: &ref_33
             context:
               domain: ONDC:FIS12:PL
               action: on_confirm
@@ -8171,7 +8187,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: >-
           The lender accepts the lead (fulfillment state ACCEPTED). If it
           rejects the lead, the journey stops here (see Personal Loan - Dedupe
@@ -8195,7 +8211,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower app shows the lender's personal details form on its own
           screen and sends the values in select to ask for an offer.
@@ -8217,7 +8233,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_25
+          value: &ref_31
             context:
               domain: ONDC:FIS12:PL
               action: select
@@ -8311,7 +8327,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_26
+          value: &ref_32
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -8634,7 +8650,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_50
+          value: &ref_56
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -8903,7 +8919,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_51
+          value: &ref_57
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -9172,7 +9188,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_52
+          value: &ref_58
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -9441,7 +9457,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_53
+          value: &ref_59
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -9714,7 +9730,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_54
+          value: &ref_60
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -9988,7 +10004,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_35
+          value: &ref_41
             context:
               domain: ONDC:FIS12:PL
               action: select
@@ -10037,7 +10053,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_43
+          value: &ref_49
             context:
               domain: ONDC:FIS12:PL
               action: on_select
@@ -10315,7 +10331,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_44
+          value: &ref_50
             context:
               domain: ONDC:FIS12:PL
               action: on_confirm
@@ -10870,7 +10886,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: >-
           The lender accepts the lead (fulfillment state ACCEPTED). If it
           rejects the lead, the journey stops here (see Personal Loan - Dedupe
@@ -10894,7 +10910,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower app shows the lender's personal details form on its own
           screen and sends the values in select to ask for an offer.
@@ -10916,7 +10932,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_23
+          value: *ref_29
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (SINGLE_REDIRECTION xinput, mime_type application/html). There
@@ -10940,7 +10956,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_24
+          value: *ref_30
       - summary: >-
           The borrower accepts the offer and goes through the steps on the
           lender's pages, until one of them fails.
@@ -11008,7 +11024,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_55
+          value: &ref_61
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -11317,7 +11333,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: >-
           The lender accepts the lead (fulfillment state ACCEPTED). If it
           rejects the lead, the journey stops here (see Personal Loan - Dedupe
@@ -11341,7 +11357,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower app shows the lender's personal details form on its own
           screen and sends the values in select to ask for an offer.
@@ -11363,7 +11379,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_23
+          value: *ref_29
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (SINGLE_REDIRECTION xinput, mime_type application/html). There
@@ -11387,7 +11403,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_24
+          value: *ref_30
       - summary: >-
           The borrower accepts the offer and goes through the steps on the
           lender's pages, until one of them fails.
@@ -11456,7 +11472,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_56
+          value: &ref_62
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -11766,7 +11782,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: >-
           The lender accepts the lead (fulfillment state ACCEPTED). If it
           rejects the lead, the journey stops here (see Personal Loan - Dedupe
@@ -11790,7 +11806,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower app shows the lender's personal details form on its own
           screen and sends the values in select to ask for an offer.
@@ -11812,7 +11828,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_23
+          value: *ref_29
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (SINGLE_REDIRECTION xinput, mime_type application/html). There
@@ -11836,7 +11852,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_24
+          value: *ref_30
       - summary: >-
           The borrower accepts the offer and goes through the steps on the
           lender's pages, until one of them fails.
@@ -11906,7 +11922,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_57
+          value: &ref_63
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -12217,7 +12233,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_21
+          value: *ref_27
       - summary: >-
           The lender accepts the lead (fulfillment state ACCEPTED). If it
           rejects the lead, the journey stops here (see Personal Loan - Dedupe
@@ -12241,7 +12257,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_22
+          value: *ref_28
       - summary: >-
           The borrower app shows the lender's personal details form on its own
           screen and sends the values in select to ask for an offer.
@@ -12263,7 +12279,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_25
+          value: *ref_31
       - summary: >-
           The lender sends the offer and, in the same reply, the link to its own
           journey (JOURNEY_OFFLINE xinput, mime_type application/html). There is
@@ -12287,7 +12303,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: *ref_26
+          value: *ref_32
       - summary: >-
           The borrower accepts the offer and goes through the steps on the
           lender's pages, until one of them fails.
@@ -12358,7 +12374,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_58
+          value: &ref_64
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -12686,7 +12702,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_33
       - summary: The lender sends an unsolicited on_status once the first EMI is paid.
         api: on_status
         details:
@@ -12720,7 +12736,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_59
+          value: &ref_65
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -13258,7 +13274,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_60
+          value: &ref_66
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -13802,7 +13818,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_61
+          value: &ref_67
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -14385,7 +14401,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_33
       - summary: >-
           The borrower asks to close the loan early by sending the order ID with
           update_target payments and label FORECLOSURE.
@@ -14420,7 +14436,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_62
+          value: &ref_68
             context:
               domain: ONDC:FIS12:PL
               action: update
@@ -14481,7 +14497,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_64
+          value: &ref_70
             context:
               domain: ONDC:FIS12:PL
               action: on_update
@@ -15063,7 +15079,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_65
+          value: &ref_71
             context:
               domain: ONDC:FIS12:PL
               action: on_update
@@ -15677,7 +15693,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_33
       - summary: >-
           The borrower sends the order ID, label PRE_PART_PAYMENT and an amount
           equal to a positive whole multiple of the EMI.
@@ -15713,7 +15729,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_63
+          value: &ref_69
             context:
               domain: ONDC:FIS12:PL
               action: update
@@ -15775,7 +15791,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_66
+          value: &ref_72
             context:
               domain: ONDC:FIS12:PL
               action: on_update
@@ -16347,7 +16363,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_67
+          value: &ref_73
             context:
               domain: ONDC:FIS12:PL
               action: on_update
@@ -16961,7 +16977,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_33
       - summary: >-
           The borrower misses EMI 2. The lender sends an unsolicited on_status
           with EMI 2 DELAYED.
@@ -17000,7 +17016,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_28
+          value: &ref_34
             context:
               domain: ONDC:FIS12:PL
               action: on_status
@@ -17543,7 +17559,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_29
+          value: &ref_35
             context:
               domain: ONDC:FIS12:PL
               action: update
@@ -17606,7 +17622,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: &ref_30
+          value: &ref_36
             context:
               domain: ONDC:FIS12:PL
               action: on_update
@@ -18185,7 +18201,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_68
+          value: &ref_74
             context:
               domain: ONDC:FIS12:PL
               action: on_update
@@ -18794,7 +18810,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_33
       - summary: >-
           The borrower misses EMI 2. The lender sends an unsolicited on_status
           with EMI 2 DELAYED.
@@ -18829,7 +18845,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_28
+          value: *ref_34
       - summary: >-
           The borrower asks to pay a missed EMI by sending the order ID with
           update_target payments and label MISSED_EMI_PAYMENT.
@@ -18864,7 +18880,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_29
+          value: *ref_35
       - summary: >-
           The lender cannot return a quote or payment link. It replies with only
           context and error code 80212 (payment initiation failure).
@@ -18899,7 +18915,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_69
+          value: &ref_75
             context:
               domain: ONDC:FIS12:PL
               action: on_update
@@ -18998,7 +19014,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_27
+          value: *ref_33
       - summary: >-
           The borrower misses EMI 2. The lender sends an unsolicited on_status
           with EMI 2 DELAYED.
@@ -19037,7 +19053,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_28
+          value: *ref_34
       - summary: >-
           The borrower asks to pay a missed EMI by sending the order ID with
           update_target payments and label MISSED_EMI_PAYMENT.
@@ -19076,7 +19092,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_29
+          value: *ref_35
       - summary: >-
           The lender sends the quote and a payment link for the
           MISSED_EMI_PAYMENT payment (the DELAYED EMI plus the late fee).
@@ -19115,7 +19131,7 @@ x-flows:
                 Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
-          value: *ref_30
+          value: *ref_36
       - summary: >-
           The payment fails on the lender's side. The lender sends an
           unsolicited on_update with error code 80213 (payment completion
@@ -19158,7 +19174,7 @@ x-flows:
                 end
         reference: if any
         example:
-          value: &ref_70
+          value: &ref_76
             context:
               domain: ONDC:FIS12:PL
               action: on_update
@@ -19711,190 +19727,190 @@ x-examples:
         examples:
           - summary: search_request_common
             description: The borrower app searches for Personal Loan lenders
-            value: *ref_31
+            value: *ref_37
       on_search:
         examples:
           - summary: on_search_request_common
             description: >-
               The lender's catalog with the Personal Loan and Pre Qualifier
               items and the personal details form
-            value: *ref_32
+            value: *ref_38
       select:
         examples:
           - summary: select_request_dedupe
             description: >-
               Dedupe check: PAN, date of birth, phone and email on the dedupe
               item (fulfillment F9, type DEDUPE)
-            value: *ref_21
+            value: *ref_27
           - summary: select_request_personal_information
             description: >-
               The borrower submits the personal information form and asks for an
               offer
-            value: *ref_23
+            value: *ref_29
           - summary: select_request_personal_information_offline
             description: >-
               The borrower submits the personal information form and asks for an
               offer on the offline journey (fulfillment F2, SEMI_ONLINE)
-            value: *ref_25
+            value: *ref_31
           - summary: select_request_status_sr
             description: >-
               Optional, during the journey: ask for the latest step statuses
               before there is a submission_id (single redirection)
-            value: *ref_33
+            value: *ref_39
           - summary: select_request_submission_id_sr
             description: >-
               Optional: submission_id of the lender's journey form (single
               redirection)
-            value: *ref_34
+            value: *ref_40
           - summary: select_request_submission_id_offline
             description: >-
               Optional: submission_id of the lender's journey form (offline
               journey)
-            value: *ref_35
+            value: *ref_41
       on_select:
         examples:
           - summary: on_select_request_dedupe_accepted
             description: Dedupe check accepted (fulfillment state ACCEPTED)
-            value: *ref_22
+            value: *ref_28
           - summary: on_select_request_dedupe_rejected
             description: >-
               Dedupe check rejected, reason in the fulfillment state descriptor
               (80248)
-            value: *ref_36
+            value: *ref_42
           - summary: on_select_request_no_offer_cibil
             description: No offer, CIBIL rejection (80226)
-            value: *ref_37
+            value: *ref_43
           - summary: on_select_request_no_offer_pincode
             description: No offer, pincode issue (80225)
-            value: *ref_38
+            value: *ref_44
           - summary: on_select_request_no_offer_limits
             description: No offer, limits (80227)
-            value: *ref_39
+            value: *ref_45
           - summary: on_select_request_no_offer_lender_policy
             description: No offer, lender policy rejection (80246)
-            value: *ref_40
+            value: *ref_46
           - summary: on_select_request_offer_sr
             description: Offer with the link to the lender's journey (SINGLE_REDIRECTION)
-            value: *ref_24
+            value: *ref_30
           - summary: on_select_request_offer_offline
             description: >-
               Offer with the link to the lender's offline journey
               (JOURNEY_OFFLINE, SEMI_ONLINE)
-            value: *ref_26
+            value: *ref_32
           - summary: on_select_request_status_sr
             description: >-
               Optional reply during the journey with the current step statuses,
               KYC completed (single redirection)
-            value: *ref_41
+            value: *ref_47
           - summary: on_select_request_checklist_sr
             description: Optional reply with the updated step statuses (single redirection)
-            value: *ref_42
+            value: *ref_48
           - summary: on_select_request_checklist_offline
             description: Optional reply with the updated step statuses (offline journey)
-            value: *ref_43
+            value: *ref_49
       on_confirm:
         examples:
           - summary: on_confirm_request_disbursed_sr
             description: Disbursal confirmation after the single redirection journey
-            value: *ref_27
+            value: *ref_33
           - summary: on_confirm_request_disbursed_offline
             description: Disbursal confirmation after the offline journey
-            value: *ref_44
+            value: *ref_50
       on_status:
         examples:
           - summary: on_status_request_sr_offer_accepted
             description: 'Single redirection: offer accepted'
-            value: *ref_45
+            value: *ref_51
           - summary: on_status_request_sr_kyc
             description: 'Single redirection: KYC completed'
-            value: *ref_46
+            value: *ref_52
           - summary: on_status_request_sr_bank_account
             description: 'Single redirection: bank account verified'
-            value: *ref_47
+            value: *ref_53
           - summary: on_status_request_sr_repayment
             description: 'Single redirection: repayment set up'
-            value: *ref_48
+            value: *ref_54
           - summary: on_status_request_sr_agreement
             description: 'Single redirection: loan agreement signed'
-            value: *ref_49
+            value: *ref_55
           - summary: on_status_request_offline_pending
             description: >-
               Offline journey: offer accepted, JOURNEY_OFFLINE step IN_PROGRESS
               (OFFLINE_PENDING)
-            value: *ref_50
+            value: *ref_56
           - summary: on_status_request_offline_kyc
             description: 'Offline journey: KYC completed'
-            value: *ref_51
+            value: *ref_57
           - summary: on_status_request_offline_bank_account
             description: 'Offline journey: bank account verified'
-            value: *ref_52
+            value: *ref_58
           - summary: on_status_request_offline_repayment
             description: 'Offline journey: repayment set up'
-            value: *ref_53
+            value: *ref_59
           - summary: on_status_request_offline_agreement
             description: 'Offline journey: loan agreement signed'
-            value: *ref_54
+            value: *ref_60
           - summary: on_status_request_rejected_kyc
             description: 'Journey rejected: KYC failure (80204)'
-            value: *ref_55
+            value: *ref_61
           - summary: on_status_request_rejected_bank_account
             description: 'Journey rejected: account verification failure (80206)'
-            value: *ref_56
+            value: *ref_62
           - summary: on_status_request_rejected_repayment
             description: 'Journey rejected: repayment setup failure (80207)'
-            value: *ref_57
+            value: *ref_63
           - summary: on_status_request_rejected_esign
             description: 'Journey rejected: e-sign failure (80209)'
-            value: *ref_58
+            value: *ref_64
           - summary: on_status_request_emi_paid_1
             description: Unsolicited on_status, EMI 1 paid
-            value: *ref_59
+            value: *ref_65
           - summary: on_status_request_emi_paid_2
             description: Unsolicited on_status, EMI 2 paid
-            value: *ref_60
+            value: *ref_66
           - summary: on_status_request_emi_paid_loan_closed
             description: Unsolicited on_status, last EMI (6) paid, loan closed
-            value: *ref_61
+            value: *ref_67
           - summary: on_status_request_emi_missed
             description: Unsolicited on_status, EMI 2 missed (DELAYED)
-            value: *ref_28
+            value: *ref_34
       update:
         examples:
           - summary: update_request_foreclosure
             description: The borrower asks to foreclose the loan
-            value: *ref_62
+            value: *ref_68
           - summary: update_request_pre_part_payment
             description: The borrower asks to make a part payment
-            value: *ref_63
+            value: *ref_69
           - summary: update_request_missed_emi_payment
             description: The borrower asks to pay a missed EMI
-            value: *ref_29
+            value: *ref_35
       on_update:
         examples:
           - summary: on_update_request_foreclosure_quote
             description: Foreclosure quote and payment link
-            value: *ref_64
+            value: *ref_70
           - summary: on_update_request_foreclosure_success
             description: Foreclosure payment PAID, loan COMPLETED
-            value: *ref_65
+            value: *ref_71
           - summary: on_update_request_pre_part_payment_quote
             description: Part payment quote and payment link
-            value: *ref_66
+            value: *ref_72
           - summary: on_update_request_pre_part_payment_success
             description: Part payment PAID
-            value: *ref_67
+            value: *ref_73
           - summary: on_update_request_missed_emi_payment_quote
             description: Missed EMI quote with late fee and payment link
-            value: *ref_30
+            value: *ref_36
           - summary: on_update_request_missed_emi_payment_success
             description: Missed EMI payment PAID
-            value: *ref_68
+            value: *ref_74
           - summary: on_update_request_missed_emi_payment_initiation_failed
             description: 'Missed EMI payment: no quote or payment link (80212)'
-            value: *ref_69
+            value: *ref_75
           - summary: on_update_request_missed_emi_payment_completion_failed
             description: Missed EMI payment failed on the lender side (80213)
-            value: *ref_70
+            value: *ref_76
 x-attributes:
   Personal-Loan:
     attribute_set:

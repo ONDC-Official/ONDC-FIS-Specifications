@@ -49,7 +49,7 @@ const CHECKS = [
   {
     name: "pl-required-attributes",
     want: "Published personal-loan examples include the mandatory fields and tags for each action.",
-    checks: "Checks mandatory fields and tags, plus documented requirements for dedupe, offer replies, disbursal and servicing callbacks.",
+    checks: "Checks mandatory fields and tags, plus documented requirements for dedupe, offer replies, step statuses, disbursal and servicing callbacks.",
     run: require("./checks/pl-required-attributes"),
   },
 ];

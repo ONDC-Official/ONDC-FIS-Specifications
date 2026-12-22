@@ -83,9 +83,29 @@ function isOfferRequest(order) {
   ) || (order?.items ?? []).some((item) => item.xinput?.form?.data);
 }
 
+// Step statuses of Personal Loan 2.3.0 (stops[].instructions.code).
+// The 2.0.3 statuses, for example SUCCESSFUL, are not allowed.
+const STEP_STATUSES = ["PENDING", "IN_PROGRESS", "COMPLETED", "FAILED"];
+
+function checkStepStatuses(doc, errors) {
+  const fulfillments = [
+    ...(doc.message?.order?.fulfillments ?? []),
+    ...(doc.message?.catalog?.providers ?? []).flatMap((provider) => provider.fulfillments ?? []),
+  ];
+  for (const fulfillment of fulfillments) {
+    for (const stop of fulfillment.stops ?? []) {
+      const status = stop.instructions?.code;
+      if (status != null && !STEP_STATUSES.includes(status)) {
+        errors.push(`Step ${stop.type} has status ${status}; allowed: ${STEP_STATUSES.join(", ")}`);
+      }
+    }
+  }
+}
+
 function checkScenario(doc, errors) {
   const action = doc.context.action;
   const order = doc.message?.order;
+  checkStepStatuses(doc, errors);
   if (["on_select", "on_update"].includes(action) && !order && !doc.error) {
     errors.push(`${action} requires an order or an error`);
   }
@@ -167,6 +187,12 @@ function checkScenario(doc, errors) {
   }
 
   if (action === "on_confirm") {
+    for (const fulfillment of order.fulfillments ?? []) {
+      const state = fulfillment.state?.descriptor?.code;
+      if (state != null && state !== "DISBURSED") {
+        errors.push(`on_confirm is sent only at disbursal: fulfillment state must be DISBURSED, not ${state}`);
+      }
+    }
     const documents = new Set((order.documents ?? []).map((document) => document.descriptor?.code));
     for (const type of ["LOAN_AGREEMENT", "LOAN_CANCELLATION"]) {
       if (!documents.has(type)) errors.push(`A disbursal confirmation requires the ${type} document`);
