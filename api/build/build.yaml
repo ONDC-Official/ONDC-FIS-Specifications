@@ -3624,14 +3624,17 @@ x-flows:
         mermaid: |-
           sequenceDiagram
             title Loan Discovery
-            Borrower Platform (BAP)->>Gateway (BG): search
-            Gateway (BG) ->> Borrower Platform (BAP): ACK
-            Gateway (BG)->>Registry: Lookup Lender Platforms (lookup)
-            Registry->>Gateway (BG): List of Lender Platforms (200 OK)
-            Gateway (BG)->>Lender Platform(BPP): search
-            Lender Platform(BPP)->>Gateway (BG) : ACK
-            Lender Platform(BPP)->>Borrower Platform (BAP): Publish Catalog of Lender 1 (on_search)
-            Borrower Platform (BAP)->>Lender Platform(BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: search
+            Tunnel ->> Borrower Platform (BAP): ACK
+            Note over Borrower Platform (BAP),Tunnel: search is async - the Tunnel acknowledges first, then sends it to the lenders
+            Tunnel->>Registry: Lookup Lender Platforms (lookup)
+            Registry->>Tunnel: List of Lender Platforms (200 OK)
+            Tunnel->>Lender Platform(BPP): search
+            Lender Platform(BPP)->>Tunnel: ACK
+            Lender Platform(BPP)->>Tunnel: Publish Catalog of Lender 1 (on_search)
+            Tunnel->>Borrower Platform (BAP): Publish Catalog of Lender 1 (on_search)
+            Borrower Platform (BAP)->>Tunnel: ACK
+            Tunnel->>Lender Platform(BPP): ACK
     references: if any
     steps:
       - summary: The borrower searches for the available loan services
@@ -3644,15 +3647,18 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Discovery
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Gateway (BG): search
-                Gateway (BG) ->> Borrower Platform (BAP): ACK
-                Gateway (BG)->>Registry: Lookup Lender Platforms (lookup)
-                Registry->>Gateway (BG): List of Lender Platforms (200 OK)
-                Gateway (BG)->>Lender Platform(BPP): search
-                Lender Platform(BPP)->>Gateway (BG) : ACK
+                Borrower Platform (BAP)->>Tunnel: search
+                Tunnel ->> Borrower Platform (BAP): ACK
+                Note over Borrower Platform (BAP),Tunnel: search is async - the Tunnel acknowledges first, then sends it to the lenders
+                Tunnel->>Registry: Lookup Lender Platforms (lookup)
+                Registry->>Tunnel: List of Lender Platforms (200 OK)
+                Tunnel->>Lender Platform(BPP): search
+                Lender Platform(BPP)->>Tunnel: ACK
                 end
-                Lender Platform(BPP)->>Borrower Platform (BAP): Publish Catalog of Lender 1 (on_search)
-                Borrower Platform (BAP)->>Lender Platform(BPP): ACK
+                Lender Platform(BPP)->>Tunnel: Publish Catalog of Lender 1 (on_search)
+                Tunnel->>Borrower Platform (BAP): Publish Catalog of Lender 1 (on_search)
+                Borrower Platform (BAP)->>Tunnel: ACK
+                Tunnel->>Lender Platform(BPP): ACK
         reference: if any
         example:
           value: &ref_31
@@ -3698,15 +3704,18 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 title Personal Loan Discovery
-                Borrower Platform (BAP)->>Gateway (BG): search
-                Gateway (BG) ->> Borrower Platform (BAP): ACK
-                Gateway (BG)->>Registry: Lookup Lender Platforms (lookup)
-                Registry->>Gateway (BG): List of Lender Platforms (200 OK)
-                Gateway (BG)->>Lender Platform(BPP): search
-                Lender Platform(BPP)->>Gateway (BG) : ACK
+                Borrower Platform (BAP)->>Tunnel: search
+                Tunnel ->> Borrower Platform (BAP): ACK
+                Note over Borrower Platform (BAP),Tunnel: search is async - the Tunnel acknowledges first, then sends it to the lenders
+                Tunnel->>Registry: Lookup Lender Platforms (lookup)
+                Registry->>Tunnel: List of Lender Platforms (200 OK)
+                Tunnel->>Lender Platform(BPP): search
+                Lender Platform(BPP)->>Tunnel: ACK
                 rect rgb(191, 223, 255)
-                Lender Platform(BPP)->>Borrower Platform (BAP): Publish Catalog of Lender 1 (on_search)
-                Borrower Platform (BAP)->>Lender Platform(BPP): ACK
+                Lender Platform(BPP)->>Tunnel: Publish Catalog of Lender 1 (on_search)
+                Tunnel->>Borrower Platform (BAP): Publish Catalog of Lender 1 (on_search)
+                Borrower Platform (BAP)->>Tunnel: ACK
+                Tunnel->>Lender Platform(BPP): ACK
                 end
         reference: if any
         example:
@@ -4034,11 +4043,16 @@ x-flows:
           sequenceDiagram
             title Dedupe Check
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select
+            Tunnel->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+            Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -4053,14 +4067,19 @@ x-flows:
               sequenceDiagram
                 title Dedupe Check
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
 
                 rect rgb(191, 223, 255) 
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP):ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP):on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_21
@@ -4107,13 +4126,18 @@ x-flows:
               sequenceDiagram
                 title Dedupe Check
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP):ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255) 
-                Lender Platform (BPP)->>Borrower Platform (BAP):on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -4181,11 +4205,16 @@ x-flows:
           sequenceDiagram
             title Dedupe Check
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (REJECTED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select
+            Tunnel->>Lender Platform (BPP): select
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (REJECTED)
+            Tunnel->>Borrower Platform (BAP): on_select (REJECTED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -4200,13 +4229,18 @@ x-flows:
               sequenceDiagram
                 title Dedupe Check
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (REJECTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (REJECTED)
+                Tunnel->>Borrower Platform (BAP): on_select (REJECTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_21
@@ -4222,12 +4256,17 @@ x-flows:
               sequenceDiagram
                 title Dedupe Check
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (REJECTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (REJECTED)
+                Tunnel->>Borrower Platform (BAP): on_select (REJECTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -4298,15 +4337,24 @@ x-flows:
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80226)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+            Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select (personal information)
+            Tunnel->>Lender Platform (BPP): select (personal information)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (error 80226)
+            Tunnel->>Borrower Platform (BAP): on_select (error 80226)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -4322,17 +4370,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80226)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80226)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80226)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_21
@@ -4344,17 +4401,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80226)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80226)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80226)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_22
@@ -4370,17 +4436,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80226)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80226)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80226)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_23
@@ -4464,16 +4539,25 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80226)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80226)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80226)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -4509,15 +4593,24 @@ x-flows:
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80225)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+            Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select (personal information)
+            Tunnel->>Lender Platform (BPP): select (personal information)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (error 80225)
+            Tunnel->>Borrower Platform (BAP): on_select (error 80225)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -4533,17 +4626,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80225)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80225)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80225)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_21
@@ -4555,17 +4657,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80225)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80225)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80225)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_22
@@ -4581,17 +4692,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80225)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80225)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80225)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_23
@@ -4605,16 +4725,25 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80225)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80225)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80225)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -4650,15 +4779,24 @@ x-flows:
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80227)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+            Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select (personal information)
+            Tunnel->>Lender Platform (BPP): select (personal information)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (error 80227)
+            Tunnel->>Borrower Platform (BAP): on_select (error 80227)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -4674,17 +4812,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80227)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80227)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80227)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_21
@@ -4696,17 +4843,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80227)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80227)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80227)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_22
@@ -4722,17 +4878,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80227)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80227)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80227)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_23
@@ -4744,16 +4909,25 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80227)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80227)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80227)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -4789,15 +4963,24 @@ x-flows:
           sequenceDiagram
             title Personal Loan No Offer
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80246)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+            Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: select (personal information)
+            Tunnel->>Lender Platform (BPP): select (personal information)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_select (error 80246)
+            Tunnel->>Borrower Platform (BAP): on_select (error 80246)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -4813,17 +4996,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80246)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80246)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80246)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_21
@@ -4835,17 +5027,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80246)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80246)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80246)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_22
@@ -4861,17 +5062,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80246)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80246)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80246)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_23
@@ -4887,16 +5097,25 @@ x-flows:
               sequenceDiagram
                 title Personal Loan No Offer
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (ACCEPTED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): select (personal information)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (dedupe)
+                Tunnel->>Lender Platform (BPP): select (dedupe)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (ACCEPTED)
+                Tunnel->>Borrower Platform (BAP): on_select (ACCEPTED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: select (personal information)
+                Tunnel->>Lender Platform (BPP): select (personal information)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select (error 80246)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select (error 80246)
+                Tunnel->>Borrower Platform (BAP): on_select (error 80246)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -4935,22 +5154,37 @@ x-flows:
         mermaid: |-
           sequenceDiagram
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (dedupe accepted)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal details)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (offer and journey link)
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)->>Tunnel: on_select (dedupe accepted)
+            Tunnel->>Borrower Platform (BAP): on_select (dedupe accepted)
+            Borrower Platform (BAP)->>Tunnel: select (personal details)
+            Tunnel->>Lender Platform (BPP): select (personal details)
+            Lender Platform (BPP)->>Tunnel: on_select (offer and journey link)
+            Tunnel->>Borrower Platform (BAP): on_select (offer and journey link)
             Borrower Platform (BAP)->>Lender Form Service: form
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)->>Tunnel: select
+            Tunnel->>Lender Platform (BPP): select
+            Lender Platform (BPP)->>Tunnel: on_select
+            Tunnel->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)->>Tunnel: select
+            Tunnel->>Lender Platform (BPP): select
+            Lender Platform (BPP)->>Tunnel: on_select
+            Tunnel->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Tunnel: on_confirm
+            Tunnel->>Borrower Platform (BAP): on_confirm
     references: if any
     steps:
       - summary: >-
@@ -4966,10 +5200,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -4987,10 +5224,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -5006,10 +5246,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -5027,10 +5270,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -5345,10 +5591,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -5611,10 +5860,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -5883,10 +6135,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -5930,10 +6185,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -6196,10 +6454,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -6462,10 +6723,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -6728,10 +6992,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -6999,10 +7266,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -7045,10 +7315,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -7320,10 +7593,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm
+                Tunnel->>Borrower Platform (BAP): on_confirm
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -7843,20 +8119,33 @@ x-flows:
         mermaid: |-
           sequenceDiagram
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (dedupe accepted)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal details)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (offer and journey link)
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)->>Tunnel: on_select (dedupe accepted)
+            Tunnel->>Borrower Platform (BAP): on_select (dedupe accepted)
+            Borrower Platform (BAP)->>Tunnel: select (personal details)
+            Tunnel->>Lender Platform (BPP): select (personal details)
+            Lender Platform (BPP)->>Tunnel: on_select (offer and journey link)
+            Tunnel->>Borrower Platform (BAP): on_select (offer and journey link)
             Borrower Platform (BAP)->>Lender Form Service: form
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-            Borrower Platform (BAP)->>Lender Platform (BPP): select
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
+            Borrower Platform (BAP)->>Tunnel: select
+            Tunnel->>Lender Platform (BPP): select
+            Lender Platform (BPP)->>Tunnel: on_select
+            Tunnel->>Borrower Platform (BAP): on_select
+            Lender Platform (BPP)->>Tunnel: on_confirm
+            Tunnel->>Borrower Platform (BAP): on_confirm
     references: if any
     steps:
       - summary: >-
@@ -7872,10 +8161,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -7893,10 +8185,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -7912,10 +8207,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -8003,10 +8301,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -8323,10 +8624,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -8589,10 +8893,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -8855,10 +9162,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -9121,10 +9431,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -9391,10 +9704,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -9662,10 +9978,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -9708,10 +10027,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -9983,10 +10305,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm
+                Tunnel->>Borrower Platform (BAP): on_confirm
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -10506,14 +10831,20 @@ x-flows:
         mermaid: |-
           sequenceDiagram
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (dedupe accepted)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal details)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (offer and journey link)
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)->>Tunnel: on_select (dedupe accepted)
+            Tunnel->>Borrower Platform (BAP): on_select (dedupe accepted)
+            Borrower Platform (BAP)->>Tunnel: select (personal details)
+            Tunnel->>Lender Platform (BPP): select (personal details)
+            Lender Platform (BPP)->>Tunnel: on_select (offer and journey link)
+            Tunnel->>Borrower Platform (BAP): on_select (offer and journey link)
             Borrower Platform (BAP)->>Lender Form Service: form
             Note over Borrower Platform (BAP),Lender Platform (BPP): Earlier steps succeed, one on_status each (not shown)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
     references: if any
     steps:
       - summary: >-
@@ -10529,10 +10860,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -10550,10 +10884,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -10569,10 +10906,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -10590,10 +10930,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -10655,10 +10998,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -10932,14 +11278,20 @@ x-flows:
         mermaid: |-
           sequenceDiagram
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (dedupe accepted)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal details)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (offer and journey link)
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)->>Tunnel: on_select (dedupe accepted)
+            Tunnel->>Borrower Platform (BAP): on_select (dedupe accepted)
+            Borrower Platform (BAP)->>Tunnel: select (personal details)
+            Tunnel->>Lender Platform (BPP): select (personal details)
+            Lender Platform (BPP)->>Tunnel: on_select (offer and journey link)
+            Tunnel->>Borrower Platform (BAP): on_select (offer and journey link)
             Borrower Platform (BAP)->>Lender Form Service: form
             Note over Borrower Platform (BAP),Lender Platform (BPP): Earlier steps succeed, one on_status each (not shown)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
     references: if any
     steps:
       - summary: >-
@@ -10955,10 +11307,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -10976,10 +11331,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -10995,10 +11353,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -11016,10 +11377,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -11082,10 +11446,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -11360,14 +11727,20 @@ x-flows:
         mermaid: |-
           sequenceDiagram
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (dedupe accepted)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal details)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (offer and journey link)
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)->>Tunnel: on_select (dedupe accepted)
+            Tunnel->>Borrower Platform (BAP): on_select (dedupe accepted)
+            Borrower Platform (BAP)->>Tunnel: select (personal details)
+            Tunnel->>Lender Platform (BPP): select (personal details)
+            Lender Platform (BPP)->>Tunnel: on_select (offer and journey link)
+            Tunnel->>Borrower Platform (BAP): on_select (offer and journey link)
             Borrower Platform (BAP)->>Lender Form Service: form
             Note over Borrower Platform (BAP),Lender Platform (BPP): Earlier steps succeed, one on_status each (not shown)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
     references: if any
     steps:
       - summary: >-
@@ -11383,10 +11756,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -11404,10 +11780,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -11423,10 +11802,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -11444,10 +11826,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -11511,10 +11896,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -11790,14 +12178,20 @@ x-flows:
         mermaid: |-
           sequenceDiagram
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (dedupe)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (dedupe accepted)
-            Borrower Platform (BAP)->>Lender Platform (BPP): select (personal details)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_select (offer and journey link)
+            Borrower Platform (BAP)->>Tunnel: select (dedupe)
+            Tunnel->>Lender Platform (BPP): select (dedupe)
+            Lender Platform (BPP)->>Tunnel: on_select (dedupe accepted)
+            Tunnel->>Borrower Platform (BAP): on_select (dedupe accepted)
+            Borrower Platform (BAP)->>Tunnel: select (personal details)
+            Tunnel->>Lender Platform (BPP): select (personal details)
+            Lender Platform (BPP)->>Tunnel: on_select (offer and journey link)
+            Tunnel->>Borrower Platform (BAP): on_select (offer and journey link)
             Borrower Platform (BAP)->>Lender Form Service: form
             Note over Borrower Platform (BAP),Lender Platform (BPP): Earlier steps succeed, one on_status each (not shown)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status
+            Lender Platform (BPP)->>Tunnel: on_status
+            Tunnel->>Borrower Platform (BAP): on_status
     references: if any
     steps:
       - summary: >-
@@ -11813,10 +12207,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -11834,10 +12231,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -11853,10 +12253,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): select
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: select
+                Tunnel->>Lender Platform (BPP): select
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
         reference: if any
         example:
@@ -11874,10 +12277,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_select
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_select
+                Tunnel->>Borrower Platform (BAP): on_select
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -11942,10 +12348,13 @@ x-flows:
             mermaid: |-
               sequenceDiagram
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status
+                Tunnel->>Borrower Platform (BAP): on_status
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -12221,16 +12630,25 @@ x-flows:
           sequenceDiagram
             title Personal Loan EMI Payment Updates
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 1 PAID)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 PAID)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+            Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_status (EMI 1 PAID)
+            Tunnel->>Borrower Platform (BAP): on_status (EMI 1 PAID)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_status (EMI 2 PAID)
+            Tunnel->>Borrower Platform (BAP): on_status (EMI 2 PAID)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
             Note over Borrower Platform (BAP),Lender Platform (BPP): EMIs 3, 4 and 5 - one on_status each, same as above
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_status (EMI 6 PAID, loan COMPLETED)
+            Tunnel->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -12245,18 +12663,27 @@ x-flows:
               sequenceDiagram
                 title Personal Loan EMI Payment Updates
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 1 PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 1 PAID)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 1 PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 PAID)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 Note over Borrower Platform (BAP),Lender Platform (BPP): EMIs 3, 4 and 5 - one on_status each, same as above
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 6 PAID, loan COMPLETED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_27
@@ -12270,18 +12697,27 @@ x-flows:
               sequenceDiagram
                 title Personal Loan EMI Payment Updates
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 1 PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 1 PAID)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 1 PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 PAID)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 Note over Borrower Platform (BAP),Lender Platform (BPP): EMIs 3, 4 and 5 - one on_status each, same as above
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 6 PAID, loan COMPLETED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_59
@@ -12799,18 +13235,27 @@ x-flows:
               sequenceDiagram
                 title Personal Loan EMI Payment Updates
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 1 PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 1 PAID)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 1 PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 PAID)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
                 Note over Borrower Platform (BAP),Lender Platform (BPP): EMIs 3, 4 and 5 - one on_status each, same as above
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 6 PAID, loan COMPLETED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_60
@@ -13334,17 +13779,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan EMI Payment Updates
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 1 PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 1 PAID)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 1 PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 PAID)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 Note over Borrower Platform (BAP),Lender Platform (BPP): EMIs 3, 4 and 5 - one on_status each, same as above
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 6 PAID, loan COMPLETED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 6 PAID, loan COMPLETED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -13877,15 +14331,24 @@ x-flows:
           sequenceDiagram
             title Personal Loan Foreclosure
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): update (FORECLOSURE)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+            Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: update (FORECLOSURE)
+            Tunnel->>Lender Platform (BPP): update (FORECLOSURE)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_update (quote)
+            Tunnel->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_update (PAID)
+            Tunnel->>Borrower Platform (BAP): on_update (PAID)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -13900,17 +14363,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Foreclosure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (FORECLOSURE)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (FORECLOSURE)
+                Tunnel->>Lender Platform (BPP): update (FORECLOSURE)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_27
@@ -13926,17 +14398,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Foreclosure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (FORECLOSURE)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (FORECLOSURE)
+                Tunnel->>Lender Platform (BPP): update (FORECLOSURE)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_62
@@ -13978,17 +14459,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Foreclosure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (FORECLOSURE)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (FORECLOSURE)
+                Tunnel->>Lender Platform (BPP): update (FORECLOSURE)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_64
@@ -14551,16 +15041,25 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Foreclosure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (FORECLOSURE)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (FORECLOSURE)
+                Tunnel->>Lender Platform (BPP): update (FORECLOSURE)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -15124,15 +15623,24 @@ x-flows:
           sequenceDiagram
             title Personal Loan Part Payment
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+            Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: update (PRE_PART_PAYMENT)
+            Tunnel->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_update (quote)
+            Tunnel->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_update (PAID)
+            Tunnel->>Borrower Platform (BAP): on_update (PAID)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -15147,17 +15655,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Part Payment
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (PRE_PART_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_27
@@ -15174,17 +15691,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Part Payment
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (PRE_PART_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_63
@@ -15227,17 +15753,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Part Payment
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (PRE_PART_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_66
@@ -15790,16 +16325,25 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Part Payment
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (PRE_PART_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (PRE_PART_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -16355,17 +16899,28 @@ x-flows:
           sequenceDiagram
             title Personal Loan Missed EMI Payment
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+            Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+            Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+            Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_update (quote)
+            Tunnel->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_update (PAID)
+            Tunnel->>Borrower Platform (BAP): on_update (PAID)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -16380,19 +16935,30 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_27
@@ -16408,19 +16974,30 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_28
@@ -16940,19 +17517,30 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_29
@@ -16992,19 +17580,30 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: &ref_30
@@ -17560,18 +18159,29 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (PAID)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (PAID)
+                Tunnel->>Borrower Platform (BAP): on_update (PAID)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -18130,15 +18740,24 @@ x-flows:
           sequenceDiagram
             title Personal Loan Missed EMI Payment Initiation Failure
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80212)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+            Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+            Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+            Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_update (80212)
+            Tunnel->>Borrower Platform (BAP): on_update (80212)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -18153,17 +18772,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment Initiation Failure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80212)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (80212)
+                Tunnel->>Borrower Platform (BAP): on_update (80212)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_27
@@ -18179,17 +18807,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment Initiation Failure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80212)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (80212)
+                Tunnel->>Borrower Platform (BAP): on_update (80212)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_28
@@ -18205,17 +18842,26 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment Initiation Failure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80212)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (80212)
+                Tunnel->>Borrower Platform (BAP): on_update (80212)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_29
@@ -18231,16 +18877,25 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment Initiation Failure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80212)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (80212)
+                Tunnel->>Borrower Platform (BAP): on_update (80212)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
@@ -18281,17 +18936,28 @@ x-flows:
           sequenceDiagram
             title Personal Loan Missed EMI Payment Completion Failure
             participant Borrower Platform (BAP)
+            participant Tunnel
             participant Lender Platform (BPP)
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-            Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-            Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
-            Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+            Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+            Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+            Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+            Lender Platform (BPP)-->>Tunnel: ACK
+            Tunnel-->>Borrower Platform (BAP): ACK
+            Lender Platform (BPP)->>Tunnel: on_update (quote)
+            Tunnel->>Borrower Platform (BAP): on_update (quote)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
+            Lender Platform (BPP)->>Tunnel: on_update (80213)
+            Tunnel->>Borrower Platform (BAP): on_update (80213)
+            Borrower Platform (BAP)-->>Tunnel: ACK
+            Tunnel-->>Lender Platform (BPP): ACK
     references: if any
     steps:
       - summary: >-
@@ -18306,19 +18972,30 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment Completion Failure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (80213)
+                Tunnel->>Borrower Platform (BAP): on_update (80213)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_27
@@ -18334,19 +19011,30 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment Completion Failure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (80213)
+                Tunnel->>Borrower Platform (BAP): on_update (80213)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_28
@@ -18362,19 +19050,30 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment Completion Failure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (80213)
+                Tunnel->>Borrower Platform (BAP): on_update (80213)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_29
@@ -18390,19 +19089,30 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment Completion Failure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (80213)
+                Tunnel->>Borrower Platform (BAP): on_update (80213)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
         reference: if any
         example:
           value: *ref_30
@@ -18422,18 +19132,29 @@ x-flows:
               sequenceDiagram
                 title Personal Loan Missed EMI Payment Completion Failure
                 participant Borrower Platform (BAP)
+                participant Tunnel
                 participant Lender Platform (BPP)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_confirm (DISBURSED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
-                Borrower Platform (BAP)->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
-                Lender Platform (BPP)-->>Borrower Platform (BAP): ACK
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (quote)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_confirm (DISBURSED)
+                Tunnel->>Borrower Platform (BAP): on_confirm (DISBURSED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_status (EMI 2 DELAYED)
+                Tunnel->>Borrower Platform (BAP): on_status (EMI 2 DELAYED)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
+                Borrower Platform (BAP)->>Tunnel: update (MISSED_EMI_PAYMENT)
+                Tunnel->>Lender Platform (BPP): update (MISSED_EMI_PAYMENT)
+                Lender Platform (BPP)-->>Tunnel: ACK
+                Tunnel-->>Borrower Platform (BAP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (quote)
+                Tunnel->>Borrower Platform (BAP): on_update (quote)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 rect rgb(191, 223, 255)
-                Lender Platform (BPP)->>Borrower Platform (BAP): on_update (80213)
-                Borrower Platform (BAP)-->>Lender Platform (BPP): ACK
+                Lender Platform (BPP)->>Tunnel: on_update (80213)
+                Tunnel->>Borrower Platform (BAP): on_update (80213)
+                Borrower Platform (BAP)-->>Tunnel: ACK
+                Tunnel-->>Lender Platform (BPP): ACK
                 end
         reference: if any
         example:
